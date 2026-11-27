@@ -37,6 +37,7 @@
   - On Anchor's local validator `solana feature status B8JJ…` shows `inactive`, and a manual deploy of the sBPF v0 `target-hello` succeeds.
   - `examples/target-hello` still builds to `51234617c053da11c8e4c12f17aa910b0941d564c51159f0d53ea4dff4bb3e67`.
   - The CI Anchor job was simulated in a clean copy with throwaway keys (`anchor keys sync` → build → 2 passing).
+  - GitHub Actions on commit `35ee5ae`: `typescript` (15 s) and `anchor` (about 6.5 min, no cache) both succeeded, https://github.com/erdemasik001/solofy/actions/runs/46043661959
 - Sabitlenen versiyonlar: unchanged from STEP 0. Added by the scaffold: Rust 1.89.0 (`rust-toolchain.toml`, from the Anchor 1.2.2 template). Local program ids (not deployed to devnet): registry `7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP`, demo vault `MnxWNwwRBxmEpgXeByo9EzBgyUFFmQbACgKBzFQDuNv`.
   - New dependencies:
     - `anchor-lang` 1.2.2: on-chain framework.
