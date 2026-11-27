@@ -1,0 +1,12 @@
+# Standalone workspace: demo targets are built with solana-verify, independently of the Anchor workspace.
+[workspace]
+members = ["program"]
+resolver = "2"
+
+[workspace.metadata.cli]
+solana = "4.1.2"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
