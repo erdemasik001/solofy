@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  SOLANA_VERSION: "4.1.2"
+  ANCHOR_VERSION: "1.2.2"
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm -r build
+
+  anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.avm
+            ~/.local/share/solana
+            ~/.cache/solana
+            target
+          key: anchor-${{ runner.os }}-${{ env.ANCHOR_VERSION }}-${{ env.SOLANA_VERSION }}-${{ hashFiles('Cargo.lock') }}
+      - name: Install Solana CLI
+        run: |
+          if [ ! -x "$HOME/.local/share/solana/install/active_release/bin/solana" ]; then
+            sh -c "$(curl -sSfL "https://release.anza.xyz/v${SOLANA_VERSION}/install")"
+          fi
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.avm/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor
+        run: |
+          if ! command -v avm >/dev/null; then
+            cargo install --git https://github.com/otter-sec/anchor --tag "v${ANCHOR_VERSION}" avm --locked
+          fi
+          avm install "${ANCHOR_VERSION}"
+          avm use "${ANCHOR_VERSION}"
+      - run: pnpm install --frozen-lockfile
+      - name: Create throwaway keys
+        run: |
+          mkdir -p keys
+          solana-keygen new --no-bip39-passphrase --silent -o keys/deployer.json > /dev/null
+          # The real program keypairs are not in the repo: sync ids to throwaway ones in this checkout.
+          # Restored caches may hold program keypairs from an earlier run, so remove them first.
+          rm -f target/deploy/*-keypair.json
+          anchor keys sync
+      - run: anchor build
+      - run: anchor test --validator legacy --skip-build
+      - run: pnpm typecheck:anchor

@@ -7,3 +7,7 @@ node_modules/
 test-ledger/
 .anchor/
 .DS_Store
+.surfpool/
+.verifier-work/
+dist/
+*.tsbuildinfo

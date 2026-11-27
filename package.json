@@ -1,0 +1,23 @@
+{
+  "name": "solofy",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck:anchor": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.7",
+    "chai": "^4.5.0",
+    "mocha": "^11.8.0",
+    "ts-mocha": "^11.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

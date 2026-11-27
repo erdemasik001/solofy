@@ -23,3 +23,30 @@
   - The hello program on devnet is currently v2; the committed source is v1.
   - Findings to decide on: SIMD-0500 on the local validator, finalized-commitment lag, otter-verify is on devnet, OtterSec API is mainnet only (see spike.md sections 4–7).
   - The Agave installer added a PATH line to `~/.zprofile`.
+
+## STEP 1 — Repository skeleton
+- Tarih/saat (UTC+3): 2026-11-27 20:35 → 20:40
+- Faz: hackathon
+- Yapılanlar: Anchor workspace with empty `solofy_registry` and `solofy_demo_vault`; empty `crates/solofy_gate`; pnpm workspace (`packages/core`, `packages/verifier`, `apps/web`) in strict mode; `.gitignore`, `.env.example`, MIT `LICENSE`, README skeleton, `docs/architecture.md`; `scripts/sync-program-keys.sh`; GitHub Actions workflow. Also on 2026-11-27: created the public repo https://github.com/erdemasik001/solofy and pushed STEP 0.
+- Kanıt:
+  - `anchor build`: exit 0, no warnings.
+  - `anchor test --validator legacy`: **2 passing** (both skeleton programs are deployed and executable).
+  - `pnpm -r typecheck` and `pnpm typecheck:anchor`: exit 0. `pnpm -r build`: exit 0.
+  - `pnpm -r test`: exit 0, **0 tests** (the package suites are intentionally empty).
+  - `cargo test --workspace`: exit 0, 0 tests.
+  - On Anchor's local validator `solana feature status B8JJ…` shows `inactive`, and a manual deploy of the sBPF v0 `target-hello` succeeds.
+  - `examples/target-hello` still builds to `51234617c053da11c8e4c12f17aa910b0941d564c51159f0d53ea4dff4bb3e67`.
+  - The CI Anchor job was simulated in a clean copy with throwaway keys (`anchor keys sync` → build → 2 passing).
+- Sabitlenen versiyonlar: unchanged from STEP 0. Added by the scaffold: Rust 1.89.0 (`rust-toolchain.toml`, from the Anchor 1.2.2 template). Local program ids (not deployed to devnet): registry `7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP`, demo vault `MnxWNwwRBxmEpgXeByo9EzBgyUFFmQbACgKBzFQDuNv`.
+  - New dependencies:
+    - `anchor-lang` 1.2.2: on-chain framework.
+    - `@anchor-lang/core` 1.2.2: Anchor TS client used by the tests.
+    - `typescript`, `@types/node`: strict type checking.
+    - `mocha`, `ts-mocha`, `ts-node`, `chai` and their types: Anchor TS tests.
+    - `vitest`: test runner for the TS packages.
+    - `vite`, `@vitejs/plugin-react`, `react`, `react-dom` and their types: static web app.
+- Açık kalanlar / bilinen sınırlar:
+  - Sorofy and Arkify links are missing from the README ("link to be added").
+  - Tests run on `solana-test-validator` (`--validator legacy`), not Surfpool, which is not installed. SIMD-0500 is deactivated in `Anchor.toml`.
+  - Program keypairs stay in `keys/`; on a fresh clone `anchor keys sync` rewrites the program ids locally.
+  - `bufferutil` and `utf-8-validate` install scripts are disabled; `pnpm peers check` reports an unmet optional `utf-8-validate` peer for `ws@7`.

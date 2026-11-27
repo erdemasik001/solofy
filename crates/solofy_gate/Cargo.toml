@@ -1,0 +1,9 @@
+[package]
+name = "solofy_gate"
+version = "0.1.0"
+description = "On-chain gate: accept a target program only if its current deployment is verified"
+license = "MIT"
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
