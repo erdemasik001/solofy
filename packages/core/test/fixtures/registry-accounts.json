@@ -1,0 +1,36 @@
+{
+ "capturedAt": "2026-11-28T12:16:31+00:00",
+ "cluster": "devnet",
+ "config": {
+  "address": "7Ago26Emwx8hwChiyw2Qtai8kKh6LjQXk7PyGhyzVY4E",
+  "owner": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+  "lamports": 1036320,
+  "data": "mwyq4B76zIJQtBuxFzhlHife0ga7w0PA8QOodwfoYgg/TjA/jUSCLwBlzR0AAAAAAtwFAAAAAAAAuAsAAAAAAACIE+4CAAAAAAAA/w=="
+ },
+ "verifiers": {
+  "verifier-a": {
+   "address": "47sbari8acXT8hSj4GhgtXogK9AJF6GUFC1oBKiBTtoC",
+   "owner": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+   "lamports": 501249680,
+   "data": "w7G5R0g9TXCGnll5ah98DEFD8ywbhT9MYs1M/8NxNbcHhKz4IBciJHZlcmlmaWVyLWEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXNHQAAAAAAd6RsHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/w=="
+  },
+  "verifier-b": {
+   "address": "2gqzZ56rBTMCVDstwJb6PZjAHf27AEdKg8SgWwBHxN5S",
+   "owner": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+   "lamports": 501249680,
+   "data": "w7G5R0g9TXDhWDT+Cz72N482lqX16R1cYYbELLbUZnwjWz8Fjzbx1XZlcmlmaWVyLWIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXNHQAAAAAAgKRsHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/w=="
+  },
+  "verifier-c": {
+   "address": "HAik4s4tSp89bV5E5WHNqcSY88wgRdjmXh1EZJ6SXn16",
+   "owner": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+   "lamports": 501249680,
+   "data": "w7G5R0g9TXA73TbH0jLKoXXmFwNcY5A273HtT52o+myDYM0WeEr2r3ZlcmlmaWVyLWMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXNHQAAAAAAjKRsHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/w=="
+  },
+  "verifier-evil": {
+   "address": "AqfX86S2tqDopaoSxZM3qRmV1VkacyDJodvRgpZBnRKn",
+   "owner": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+   "lamports": 501249680,
+   "data": "w7G5R0g9TXC9yLJmcFFV4uzZnQsKbBaT58pT2yUPSFcnAPKEshGbJHZlcmlmaWVyLWV2aWwAAAAAAAAAAAAAAAAAAAAAAAAAAGXNHQAAAAAAlKRsHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/g=="
+  }
+ }
+}

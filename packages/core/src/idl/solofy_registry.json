@@ -1,0 +1,1518 @@
+{
+  "address": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+  "metadata": {
+    "name": "solofy_registry",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Solofy on-chain program: solofy_registry"
+  },
+  "instructions": [
+    {
+      "name": "add_stake",
+      "discriminator": [
+        58,
+        135,
+        189,
+        105,
+        160,
+        120,
+        165,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "attest",
+      "docs": [
+        "Records one verifier's immutable verdict on a claim and recomputes its status."
+      ],
+      "discriminator": [
+        83,
+        148,
+        120,
+        119,
+        144,
+        139,
+        117,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true
+        },
+        {
+          "name": "attestation",
+          "docs": [
+            "`init` makes a second attestation by the same verifier fail."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  116,
+                  116,
+                  101,
+                  115,
+                  116,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim"
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "target_program",
+          "relations": [
+            "claim"
+          ]
+        },
+        {
+          "name": "program_data",
+          "relations": [
+            "claim"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "verdict",
+          "type": {
+            "defined": {
+              "name": "Verdict"
+            }
+          }
+        },
+        {
+          "name": "rebuilt_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "onchain_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_claim",
+      "docs": [
+        "Opens a claim about the target's current deployment. `deploy_slot` must equal the slot in",
+        "the target's ProgramData, so the requester cannot choose it."
+      ],
+      "discriminator": [
+        71,
+        122,
+        43,
+        84,
+        240,
+        165,
+        215,
+        181
+      ],
+      "accounts": [
+        {
+          "name": "requester",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "target_program"
+              },
+              {
+                "kind": "arg",
+                "path": "deploy_slot"
+              },
+              {
+                "kind": "arg",
+                "path": "source_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "target_program"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "source",
+          "type": {
+            "defined": {
+              "name": "SourceParams"
+            }
+          }
+        },
+        {
+          "name": "source_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "deploy_slot",
+          "type": "u64"
+        },
+        {
+          "name": "otter_pda",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "finalize_claim",
+      "docs": [
+        "Fixes the final status once the window has closed. Anyone may call this."
+      ],
+      "discriminator": [
+        86,
+        162,
+        202,
+        241,
+        136,
+        125,
+        52,
+        149
+      ],
+      "accounts": [
+        {
+          "name": "claim",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "heartbeat",
+      "discriminator": [
+        202,
+        104,
+        56,
+        6,
+        240,
+        170,
+        63,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_config",
+      "docs": [
+        "Creates the config. Only the program's upgrade authority may call this; it becomes the admin."
+      ],
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program",
+          "address": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_verifier",
+      "docs": [
+        "Registers the signer as a verifier and moves `stake` lamports into its account."
+      ],
+      "discriminator": [
+        67,
+        234,
+        172,
+        169,
+        184,
+        188,
+        145,
+        156
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "docs": [
+            "`init` makes a second registration fail, including after exiting."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "request_unstake",
+      "docs": [
+        "Starts unbonding. The stake stays locked, and slashable, until the unbonding period ends."
+      ],
+      "discriminator": [
+        44,
+        154,
+        110,
+        253,
+        160,
+        202,
+        54,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "slash",
+      "docs": [
+        "Burns part of the stake of a verifier on the losing side of a finalized claim. Anyone may",
+        "call this, once per attestation."
+      ],
+      "discriminator": [
+        204,
+        141,
+        18,
+        161,
+        8,
+        177,
+        92,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "claim",
+          "relations": [
+            "attestation"
+          ]
+        },
+        {
+          "name": "attestation",
+          "writable": true
+        },
+        {
+          "name": "verifier",
+          "docs": [
+            "The verifier that signed the attestation, whatever its status: unbonding does not protect it."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "attestation.verifier",
+                "account": "Attestation"
+              }
+            ]
+          }
+        },
+        {
+          "name": "incinerator",
+          "writable": true,
+          "address": "1nc1nerator11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_config",
+      "docs": [
+        "Replaces the config parameters. Admin only."
+      ],
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdraw_stake",
+      "docs": [
+        "Returns the stake after the unbonding period. The account is kept as history."
+      ],
+      "discriminator": [
+        153,
+        8,
+        22,
+        138,
+        105,
+        176,
+        87,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "verifier"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Attestation",
+      "discriminator": [
+        152,
+        125,
+        183,
+        86,
+        36,
+        146,
+        121,
+        73
+      ]
+    },
+    {
+      "name": "Claim",
+      "discriminator": [
+        155,
+        70,
+        22,
+        176,
+        123,
+        215,
+        246,
+        102
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Verifier",
+      "discriminator": [
+        195,
+        177,
+        185,
+        71,
+        72,
+        61,
+        77,
+        112
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotUpgradeAuthority",
+      "msg": "Only the program upgrade authority may initialize the config"
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorized",
+      "msg": "Only the config admin may do this"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidMinStake",
+      "msg": "min_stake must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidQuorum",
+      "msg": "quorum must be at least 1"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidSlotPeriod",
+      "msg": "slot periods must be greater than zero"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidSlashBps",
+      "msg": "slash_bps must not exceed 10000"
+    },
+    {
+      "code": 6006,
+      "name": "UnbondingTooShort",
+      "msg": "unbonding_slots must be at least twice attest_window_slots"
+    },
+    {
+      "code": 6007,
+      "name": "StakeBelowMinimum",
+      "msg": "Stake is below the configured minimum"
+    },
+    {
+      "code": 6008,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6009,
+      "name": "VerifierNotActive",
+      "msg": "Verifier is not active"
+    },
+    {
+      "code": 6010,
+      "name": "VerifierNotUnbonding",
+      "msg": "Verifier is not unbonding"
+    },
+    {
+      "code": 6011,
+      "name": "UnbondingNotFinished",
+      "msg": "The unbonding period has not ended"
+    },
+    {
+      "code": 6012,
+      "name": "BelowRentExempt",
+      "msg": "Verifier account would drop below the rent-exempt minimum"
+    },
+    {
+      "code": 6013,
+      "name": "UnsupportedLoader",
+      "msg": "Target is not owned by the upgradeable BPF loader (loader v4 and non-upgradeable loaders are not supported)"
+    },
+    {
+      "code": 6014,
+      "name": "NotAProgram",
+      "msg": "Target account is not an upgradeable program account"
+    },
+    {
+      "code": 6015,
+      "name": "ProgramDataMismatch",
+      "msg": "program_data does not belong to the target program"
+    },
+    {
+      "code": 6016,
+      "name": "ProgramClosed",
+      "msg": "The target program has been closed"
+    },
+    {
+      "code": 6017,
+      "name": "EmptyRepoUrl",
+      "msg": "repo_url must not be empty"
+    },
+    {
+      "code": 6018,
+      "name": "SourceFieldTooLong",
+      "msg": "A source field is longer than allowed"
+    },
+    {
+      "code": 6019,
+      "name": "SourceFieldHasNul",
+      "msg": "Source fields must not contain a NUL byte"
+    },
+    {
+      "code": 6020,
+      "name": "InvalidCommit",
+      "msg": "commit must be exactly 40 lowercase hex characters"
+    },
+    {
+      "code": 6021,
+      "name": "EmptyBaseImage",
+      "msg": "base_image must be omitted rather than empty"
+    },
+    {
+      "code": 6022,
+      "name": "SourceHashMismatch",
+      "msg": "source_hash does not match the source fields"
+    },
+    {
+      "code": 6023,
+      "name": "DeploySlotMismatch",
+      "msg": "deploy_slot is not the target's current deployment slot"
+    },
+    {
+      "code": 6024,
+      "name": "AttestationWindowClosed",
+      "msg": "The attestation window is closed"
+    },
+    {
+      "code": 6025,
+      "name": "TargetUpgraded",
+      "msg": "The target program was upgraded after this claim was created"
+    },
+    {
+      "code": 6026,
+      "name": "WindowStillOpen",
+      "msg": "The attestation window is still open or has not started"
+    },
+    {
+      "code": 6027,
+      "name": "AlreadyFinalized",
+      "msg": "The claim is already finalized"
+    },
+    {
+      "code": 6028,
+      "name": "ClaimNotFinalized",
+      "msg": "The claim is not finalized"
+    },
+    {
+      "code": 6029,
+      "name": "AttestationClaimMismatch",
+      "msg": "The attestation belongs to another claim"
+    },
+    {
+      "code": 6030,
+      "name": "AlreadySlashed",
+      "msg": "This attestation has already been slashed"
+    },
+    {
+      "code": 6031,
+      "name": "NotOnLosingSide",
+      "msg": "This verdict is not on the losing side of the claim"
+    },
+    {
+      "code": 6032,
+      "name": "NotIncinerator",
+      "msg": "Slashed stake must go to the incinerator"
+    },
+    {
+      "code": 6033,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Attestation",
+      "docs": [
+        "One verifier's verdict on one claim. No instruction updates it after creation, apart from",
+        "the `slashed` flag set by slashing."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "claim",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "docs": [
+              "The verifier's authority key (not its PDA)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "verdict",
+            "type": {
+              "defined": {
+                "name": "Verdict"
+              }
+            }
+          },
+          {
+            "name": "rebuilt_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "onchain_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "slashed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claim",
+      "docs": [
+        "Asks: was this deployment of this program built from this source?",
+        "",
+        "Field order matters. Everything up to and including `bump` has a fixed size, so readers (the",
+        "gate, account filters) can rely on fixed offsets. Variable-size fields come last."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "program_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "deploy_slot",
+            "docs": [
+              "ProgramData slot at creation, read on-chain."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "source_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "created_slot",
+            "type": "u64"
+          },
+          {
+            "name": "quorum",
+            "docs": [
+              "Copied from the config at creation, so later config changes do not affect this claim."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "attest_window_slots",
+            "docs": [
+              "Copied from the config at creation."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slash_bps",
+            "docs": [
+              "Copied from the config at creation, so the penalty cannot change after verifiers vote."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "match_count",
+            "type": "u16"
+          },
+          {
+            "name": "mismatch_count",
+            "type": "u16"
+          },
+          {
+            "name": "build_failed_count",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ClaimStatus"
+              }
+            }
+          },
+          {
+            "name": "finalized",
+            "type": "bool"
+          },
+          {
+            "name": "final_status",
+            "docs": [
+              "Meaningful only when `finalized` is true."
+            ],
+            "type": {
+              "defined": {
+                "name": "ClaimStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "first_attest_slot",
+            "docs": [
+              "The first attestation starts the window."
+            ],
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "repo_url",
+            "type": "string"
+          },
+          {
+            "name": "commit",
+            "type": "string"
+          },
+          {
+            "name": "library_name",
+            "type": "string"
+          },
+          {
+            "name": "mount_path",
+            "type": "string"
+          },
+          {
+            "name": "base_image",
+            "type": {
+              "option": "string"
+            }
+          },
+          {
+            "name": "otter_pda",
+            "docs": [
+              "Informational only and not covered by `source_hash`. Do not take build parameters from it."
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Verified"
+          },
+          {
+            "name": "Disputed"
+          },
+          {
+            "name": "Rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "min_stake",
+            "type": "u64"
+          },
+          {
+            "name": "quorum",
+            "type": "u8"
+          },
+          {
+            "name": "attest_window_slots",
+            "type": "u64"
+          },
+          {
+            "name": "unbonding_slots",
+            "type": "u64"
+          },
+          {
+            "name": "slash_bps",
+            "type": "u16"
+          },
+          {
+            "name": "heartbeat_ttl_slots",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "min_stake",
+            "type": "u64"
+          },
+          {
+            "name": "quorum",
+            "type": "u8"
+          },
+          {
+            "name": "attest_window_slots",
+            "type": "u64"
+          },
+          {
+            "name": "unbonding_slots",
+            "type": "u64"
+          },
+          {
+            "name": "slash_bps",
+            "type": "u16"
+          },
+          {
+            "name": "heartbeat_ttl_slots",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SourceParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "repo_url",
+            "type": "string"
+          },
+          {
+            "name": "commit",
+            "type": "string"
+          },
+          {
+            "name": "library_name",
+            "type": "string"
+          },
+          {
+            "name": "mount_path",
+            "type": "string"
+          },
+          {
+            "name": "base_image",
+            "type": {
+              "option": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Verdict",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Match"
+          },
+          {
+            "name": "Mismatch"
+          },
+          {
+            "name": "BuildFailed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Verifier",
+      "docs": [
+        "The stake is held as this account's lamports above the rent-exempt minimum."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "VerifierStatus"
+              }
+            }
+          },
+          {
+            "name": "registered_slot",
+            "type": "u64"
+          },
+          {
+            "name": "last_heartbeat_slot",
+            "docs": [
+              "0 until the first heartbeat."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "unbond_requested_slot",
+            "docs": [
+              "0 until unstaking is requested."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "attest_count",
+            "type": "u32"
+          },
+          {
+            "name": "slashed_total",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Unbonding"
+          },
+          {
+            "name": "Exited"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "ATTESTATION_SEED",
+      "type": "bytes",
+      "value": "[97, 116, 116, 101, 115, 116, 97, 116, 105, 111, 110]"
+    },
+    {
+      "name": "CLAIM_SEED",
+      "type": "bytes",
+      "value": "[99, 108, 97, 105, 109]"
+    },
+    {
+      "name": "CONFIG_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 110, 102, 105, 103]"
+    },
+    {
+      "name": "INCINERATOR",
+      "docs": [
+        "Lamports sent here are burned by the runtime, so nobody profits from a slash."
+      ],
+      "type": "pubkey",
+      "value": "1nc1nerator11111111111111111111111111111111"
+    },
+    {
+      "name": "VERIFIER_SEED",
+      "type": "bytes",
+      "value": "[118, 101, 114, 105, 102, 105, 101, 114]"
+    }
+  ]
+}

@@ -33,8 +33,13 @@ export const PARAMS = {
 };
 
 export type VerdictName = "match" | "mismatch" | "buildFailed";
-export const verdictArg = (name: VerdictName) =>
-  ({ [name]: {} }) as { match: object } | { mismatch: object } | { buildFailed: object };
+/** The argument types come from the IDL through Anchor. */
+type VerdictArg = Parameters<Program<SolofyRegistry>["methods"]["attest"]>[0];
+type ClaimStatusValue = Awaited<
+  ReturnType<Program<SolofyRegistry>["account"]["claim"]["fetch"]>
+>["status"];
+
+export const verdictArg = (name: VerdictName) => ({ [name]: {} }) as unknown as VerdictArg;
 
 export interface Source {
   repoUrl: string;
@@ -200,7 +205,7 @@ export function registryFixture(params: typeof PARAMS = PARAMS) {
     [matches, mismatches, failed]: [number, number, number],
   ) {
     const account = await fetchClaim(claim);
-    assert.deepEqual(account.status, { [status]: {} });
+    assert.deepEqual(account.status, { [status]: {} } as unknown as ClaimStatusValue);
     assert.deepEqual(
       [account.matchCount, account.mismatchCount, account.buildFailedCount],
       [matches, mismatches, failed],

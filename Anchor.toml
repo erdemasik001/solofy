@@ -16,7 +16,7 @@ cluster = "localnet"
 wallet = "keys/deployer.json"
 
 [scripts]
-test = "scripts/build-test-target.sh && pnpm exec ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+test = "scripts/build-test-target.sh && pnpm --filter @solofy/core build && pnpm exec ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
 
 [test]
 # Load programs through the upgradeable loader with the provider wallet as upgrade authority,

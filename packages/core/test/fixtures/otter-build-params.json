@@ -1,0 +1,10 @@
+{
+ "capturedAt": "2026-11-28T12:16:31+00:00",
+ "cluster": "devnet",
+ "account": {
+  "address": "1nXvCGCKWhpysGew8G4h4hjY6s3fKSaymHUYymaWNK7",
+  "owner": "verifycLy8mB96wd9wqq3WDXQwM4oU6r42Th37Db9fC",
+  "lamports": 2749200,
+  "data": "zmXCiIdxcwz5aPIX32StMk/3Vi11nPd0NVTxoeJvHNNhY2Cl7ME+CGUT6tOAOj3prLFEvNRGtnRVdGEcbXB3QAQM5fo8NiHdBQAAADAuNC4yMgAAAGh0dHBzOi8vZ2l0aHViLmNvbS9zbWFydGNvbnRyYWN0a2l0L2NoYWlubGluay1jY2lwKAAAAGY5M2E1NmYwZWRjNTMzYjNhNTBjMDdmNTUxODI3NTNiNGM0YjViNjkEAAAADAAAAC0tbW91bnQtcGF0aBcAAABjaGFpbnMvc29sYW5hL2NvbnRyYWN0cw4AAAAtLWxpYnJhcnktbmFtZQoAAABmZWVfcXVvdGVyZEUJFgAAAAD/"
+ }
+}

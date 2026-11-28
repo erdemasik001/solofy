@@ -230,3 +230,27 @@ Length: 118 (0x76) bytes
   - The upgrade is applied in STEP 8. Its authority, like the other targets', is the deployer key. Whether to make the honest target immutable is deferred to STEP 10B.
   - STEP 10B's source diff needs the second commit, which no claim contains; `targets.tampered.builtFromCommit` records it off-chain.
   - The old STEP 0 program `zfexVWH9…` is still on devnet and is not one of the demo targets.
+
+## STEP 6 — packages/core
+- Tarih/saat (UTC+3): 2026-11-28 15:15 → 15:30
+- Faz: hackathon
+- Yapılanlar: `packages/core`: IDL-driven registry client and account types, PDA helpers and source hash, `computeProgramHash` (slot, authority and hash from one ProgramData response), `computeVerdict` with the default trusted list, otter-verify PDA reader, OtterSec client, "read it yourself" JSON-RPC and curl builder. Committed IDL with `scripts/sync-idl.sh` and a CI freshness check; devnet fixtures with `scripts/capture-core-fixtures.py`. Addition G (approved before coding): outside mainnet OtterSec is never queried and the answer is `unknown` / `mainnet_only`.
+  - `computeVerdict(claim, attestations, trustedSet)` takes no `config` argument, unlike PLAN.md: the quorum is the claim's own copy. Why the client verdict can differ from the on-chain status is documented in `src/verdict.ts`.
+  - otter-verify: no IDL could be fetched on-chain, so a minimal account-only IDL was written from its source.
+- Kanıt:
+  - `pnpm -r test`: **37 passed** (core, offline). The program hash tests use real devnet ProgramData bytes of the three targets, with the `solana-verify get-program-hash` output stored in each fixture.
+  - `pnpm --filter @solofy/core test:devnet`: **9 passed**. Live, core and the CLI agree for honest `3031887b…`, tampered `fd518b00…`, upgrade `3031887b…` and the registry `e05efdb5…`. The curl commands ran against devnet; OtterSec was not called for devnet and answered `verified` for otter-verify on mainnet.
+  - `anchor test --validator legacy`: **51 passing**, 5 of them core against real localnet claims and attestations (fetch and decode, PDAs, client verdict, hash, running the curl commands).
+  - `cargo test --workspace`: **11 passed**. clippy, typechecks and `pnpm -r build`: exit 0. `scripts/check-idl.py` passes, and fails on a deliberately stale copy.
+  - Two mistakes caught on the way: the otter discriminator first typed into the IDL was wrong (the unit tests failed; it is now computed with sha256 and equals a real account's bytes). Installing `@types/bn.js` for core made Anchor's types resolve instead of being `any`, which exposed loose typing in `tests/fixture.ts`; fixed with types only, no assertion changed.
+- Sabitlenen versiyonlar: unchanged. New dependencies of `packages/core`:
+  - `@anchor-lang/core` 1.2.2: account coder and program client from the IDL.
+  - `@solana/web3.js` 1.99.0: RPC and public keys.
+  - `bn.js`, `@types/bn.js`: integer type of Anchor's API.
+  - `buffer`: `Buffer` for Anchor's coder in the browser.
+- Açık kalanlar / bilinen sınırlar:
+  - Not yet tried in a browser bundle (STEP 10).
+  - No claim exists on devnet yet, so claim and attestation decoding is verified on localnet only; the devnet curl test uses the config account in place of a claim.
+  - otter-verify has no PDA for the demo targets; the reader returns an empty list for them. Any signer can publish such a PDA.
+  - `getProgramAccounts` calls may be limited by public RPC endpoints.
+  - `computeRiskFacts` belongs to STEP 10B and is not here.
