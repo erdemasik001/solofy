@@ -7,7 +7,7 @@ use solana_program_entrypoint::{entrypoint, ProgramResult};
 use solana_pubkey::Pubkey;
 
 /// Changing this constant must change the program hash.
-pub const GREETING_VERSION: u64 = 1;
+pub const GREETING_VERSION: u64 = 2;
 
 /// Fee this source claims to charge, in basis points (30 = 0.3%). Demo value, only logged.
 pub const FEE_BPS: u64 = 30;
