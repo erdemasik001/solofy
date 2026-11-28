@@ -51,3 +51,22 @@
   - Tests run on `solana-test-validator` (`--validator legacy`), not Surfpool, which is not installed. SIMD-0500 is deactivated in `Anchor.toml`.
   - Program keypairs stay in `keys/`; on a fresh clone `anchor keys sync` rewrites the program ids locally.
   - `bufferutil` and `utf-8-validate` install scripts are disabled; `pnpm peers check` reports an unmet optional `utf-8-validate` peer for `ws@7`.
+
+## STEP 2 — Registry I: config + verifier lifecycle
+- Tarih/saat (UTC+3): 2026-11-28 13:34 → 13:38
+- Faz: hackathon
+- Yapılanlar: `initialize_config`, `update_config`, `register_verifier`, `add_stake`, `heartbeat`, `request_unstake`, `withdraw_stake` with the Config and Verifier accounts and an error enum. Two additions beyond PLAN.md, approved by the user before coding: (A) only the program's upgrade authority may call `initialize_config`; (B) config requires `unbonding_slots >= 2 * attest_window_slots`. Also parameter validation, `[test] upgradeable = true`, a `cargo test` step in CI, README and architecture updates. No new dependencies.
+- Kanıt:
+  - `anchor test --validator legacy`: **17 passing** (15 registry + 2 skeleton), 3 consecutive runs.
+  - `cargo test --workspace`: **2 passed** (config validation).
+  - `anchor build` and `cargo clippy --workspace --all-targets`: 0 warnings. `cargo fmt --check`, `pnpm -r typecheck`, `pnpm typecheck:anchor`, `pnpm -r test` (0 tests): exit 0.
+  - Stake accounting is checked to the lamport: after register and add_stake the PDA holds exactly rent-exempt + stake; withdraw raises the authority balance by exactly the stake and leaves exactly the rent-exempt minimum.
+  - The first test run had 2 failures caused by the tests: transactions were confirmed at `processed` and read at `confirmed`. The test provider now uses `confirmed` for both; no assertion changed.
+- Sabitlenen versiyonlar: unchanged.
+- Açık kalanlar / bilinen sınırlar:
+  - Not deployed to devnet (STEP 4). The `.so` is 229,352 bytes now; devnet rent for it is about 1.17 SOL.
+  - Tests use `attest_window_slots = 5` and `unbonding_slots = 20` so they can wait the periods out.
+  - (B) narrows the slash-evasion window but does not close it: if nobody calls `slash` before unbonding ends, the stake can be withdrawn.
+  - `update_config` applies immediately, including to verifiers already unbonding (withdraw reads the current `unbonding_slots`).
+  - An exited verifier's rent is never reclaimed, and that authority cannot register again.
+  - `BelowRentExempt` is a defensive check that no test can reach through the public instructions.

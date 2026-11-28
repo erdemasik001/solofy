@@ -18,6 +18,11 @@ wallet = "keys/deployer.json"
 [scripts]
 test = "pnpm exec ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
 
+[test]
+# Load programs through the upgradeable loader with the provider wallet as upgrade authority,
+# which initialize_config checks.
+upgradeable = true
+
 [test.validator]
 # solana-test-validator enables every feature, including SIMD-0500, which rejects
 # sBPF v0 deploys. The gate is inactive on devnet (see docs/spike.md, Finding A).

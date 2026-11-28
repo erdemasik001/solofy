@@ -73,5 +73,6 @@ jobs:
           rm -f target/deploy/*-keypair.json
           anchor keys sync
       - run: anchor build
+      - run: cargo test --workspace
       - run: anchor test --validator legacy --skip-build
       - run: pnpm typecheck:anchor

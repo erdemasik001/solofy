@@ -1,6 +1,7 @@
 # Architecture
 
-This is the design. It is not implemented yet; [build-log.md](build-log.md) records what exists.
+This is the design. So far only the config and verifier lifecycle of `solofy_registry` are implemented;
+[build-log.md](build-log.md) records what exists.
 
 ## Overview
 
@@ -57,6 +58,10 @@ Stake is **native SOL** (no SPL token), held as the verifier PDA's lamports abov
 | heartbeat_ttl_slots | u64 | default 750 (~5 min); older heartbeats show as offline |
 | bump | u8 | |
 
+Parameter rules, enforced on initialize and update: `min_stake > 0`, `quorum >= 1`, all slot periods
+`> 0`, `slash_bps <= 10000`, and **`unbonding_slots >= 2 * attest_window_slots`**, so that time remains
+to finalize and slash after a window closes.
+
 ### Verifier — seeds `["verifier", authority]`
 
 `authority`, `name` ([u8;32]), `stake` (u64), `status` (`Active | Unbonding | Exited`),
@@ -109,13 +114,13 @@ The status is recomputed on every `attest`.
 
 | instruction | caller | summary |
 |---|---|---|
-| initialize_config | admin | create Config |
+| initialize_config | program upgrade authority | create Config; the caller becomes admin |
 | update_config | admin | change parameters |
 | register_verifier(name, stake) | anyone | stake ≥ min_stake, moved into the PDA |
-| add_stake(amount) | verifier | |
-| heartbeat | verifier | last_heartbeat_slot = now |
-| request_unstake | verifier | status = Unbonding |
-| withdraw_stake | verifier | after unbonding_slots, return stake; status = Exited |
+| add_stake(amount) | active verifier | amount > 0 |
+| heartbeat | active verifier | last_heartbeat_slot = now |
+| request_unstake | active verifier | status = Unbonding |
+| withdraw_stake | unbonding verifier | after unbonding_slots, return stake; status = Exited. The account is not closed, so `slashed_total` stays and the authority cannot register again |
 | create_claim(source…) | anyone | validate target accounts, read ProgramData.slot, compute source_hash |
 | attest(verdict, rebuilt_hash, onchain_hash) | active verifier | window open, deploy slot unchanged, not yet attested |
 | finalize_claim | anyone | write final_status after the window |

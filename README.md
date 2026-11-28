@@ -2,7 +2,8 @@
 
 Source-to-bytecode verification for Solana programs by multiple, staked, independent verifiers.
 
-**Status: work in progress.** Devnet only. The on-chain programs are empty skeletons so far.
+**Status: work in progress.** Devnet only. `solofy_registry` has its config and verifier lifecycle (tested
+locally, not deployed to devnet yet); the other on-chain parts are still skeletons.
 
 ## Idea
 
