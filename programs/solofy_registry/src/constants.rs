@@ -18,6 +18,10 @@ pub const MAX_LIBRARY_NAME_LEN: usize = 64;
 pub const MAX_MOUNT_PATH_LEN: usize = 128;
 pub const MAX_BASE_IMAGE_LEN: usize = 128;
 
+/// Lamports sent here are burned by the runtime, so nobody profits from a slash.
+#[constant]
+pub const INCINERATOR: Pubkey = pubkey!("1nc1nerator11111111111111111111111111111111");
+
 pub const MAX_SLASH_BPS: u16 = 10_000;
 
 /// Unbonding must last at least this many attestation windows, so that time remains to finalize and

@@ -64,6 +64,7 @@ pub fn handle_create_claim(
         created_slot: Clock::get()?.slot,
         quorum: config.quorum,
         attest_window_slots: config.attest_window_slots,
+        slash_bps: config.slash_bps,
         match_count: 0,
         mismatch_count: 0,
         build_failed_count: 0,

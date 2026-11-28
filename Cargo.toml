@@ -4,6 +4,10 @@ members = ["programs/*", "crates/*"]
 exclude = ["examples"]
 resolver = "2"
 
+# Selects the solana-verify build image for the on-chain programs.
+[workspace.metadata.cli]
+solana = "4.1.2"
+
 [workspace.package]
 edition = "2021"
 rust-version = "1.89.0"

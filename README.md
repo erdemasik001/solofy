@@ -3,8 +3,8 @@
 Source-to-bytecode verification for Solana programs by multiple, staked, independent verifiers.
 
 **Status: work in progress.** Devnet only. `solofy_registry` has its config, verifier lifecycle,
-claims and attestations (tested locally, not deployed to devnet yet). Finalization, slashing and the gate
-are not implemented yet.
+claims, attestations, finalization and slashing, tested locally. The verifier node, the gate and the web
+app are not implemented yet.
 
 ## Idea
 

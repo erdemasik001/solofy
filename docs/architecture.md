@@ -1,7 +1,7 @@
 # Architecture
 
 This is the design. So far `solofy_registry` implements the config, the verifier lifecycle, claims and
-attestations (not finalization or slashing);
+attestations, finalization and slashing (the gate is not implemented);
 [build-log.md](build-log.md) records what exists.
 
 ## Overview
@@ -76,7 +76,7 @@ One claim asks: was **this deployment** of this program built from **this source
 - `target_program`, `program_data` (Pubkey), `deploy_slot` (u64, **read on-chain** from ProgramData;
   the requester cannot choose it)
 - `requester`, `created_slot`
-- `quorum`, `attest_window_slots`: **copied from the config at creation**, so a later config update
+- `quorum`, `attest_window_slots`, `slash_bps`: **copied from the config at creation**, so a later config update
   cannot change the rules of an open claim or reopen a closed window
 - source: `repo_url` (String ≤ 200), `commit` (40 hex characters), `library_name` (≤ 64),
   `mount_path` (≤ 128), `base_image` (Option, ≤ 128), `otter_pda` (Option<Pubkey>)
@@ -114,13 +114,16 @@ The status is recomputed on every `attest`.
 
 ### Slashing
 
-`finalize_claim` (permissionless, after the window closes) writes `final_status`.
+`finalize_claim` (permissionless, once, after the window closes) writes `final_status`. A claim with no
+attestation has no window and cannot be finalized; a `Pending` claim can.
 `slash(attestation)` (permissionless, finalized claims only):
 
 - If `match_count > mismatch_count`, `Mismatch` voters are slashed; in the opposite case `Match`
   voters. No slashing on a tie or for `BuildFailed`.
-- The amount `stake * slash_bps / 10000` moves from the verifier PDA to the **incinerator**
+- The amount `stake * slash_bps / 10000` (the claim's `slash_bps`, rounded down) moves from the verifier PDA to the **incinerator**
   (`1nc1nerator11111111111111111111111111111111`), so nobody receives it.
+  The runtime burns lamports sent there at the end of the block, so its balance reads 0 afterwards; the
+  transaction's pre/post balances are the record of a slash.
   `attestation.slashed = true` prevents a second slash; `verifier.slashed_total` is updated.
 - An unbonding verifier can still be slashed; that is the purpose of unbonding.
 

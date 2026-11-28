@@ -54,6 +54,20 @@ pub enum RegistryError {
     AttestationWindowClosed,
     #[msg("The target program was upgraded after this claim was created")]
     TargetUpgraded,
+    #[msg("The attestation window is still open or has not started")]
+    WindowStillOpen,
+    #[msg("The claim is already finalized")]
+    AlreadyFinalized,
+    #[msg("The claim is not finalized")]
+    ClaimNotFinalized,
+    #[msg("The attestation belongs to another claim")]
+    AttestationClaimMismatch,
+    #[msg("This attestation has already been slashed")]
+    AlreadySlashed,
+    #[msg("This verdict is not on the losing side of the claim")]
+    NotOnLosingSide,
+    #[msg("Slashed stake must go to the incinerator")]
+    NotIncinerator,
     #[msg("Arithmetic overflow")]
     MathOverflow,
 }

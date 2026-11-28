@@ -1,5 +1,5 @@
 //! Solofy registry: verifier stake, verification claims and attestations.
-//! This version covers the config, the verifier lifecycle, claims and attestations.
+//! Config, verifier lifecycle, claims, attestations, finalization and slashing.
 
 use anchor_lang::prelude::*;
 
@@ -81,5 +81,16 @@ pub mod solofy_registry {
         onchain_hash: [u8; 32],
     ) -> Result<()> {
         instructions::attest::handle_attest(ctx, verdict, rebuilt_hash, onchain_hash)
+    }
+
+    /// Fixes the final status once the window has closed. Anyone may call this.
+    pub fn finalize_claim(ctx: Context<FinalizeClaim>) -> Result<()> {
+        instructions::settlement::handle_finalize_claim(ctx)
+    }
+
+    /// Burns part of the stake of a verifier on the losing side of a finalized claim. Anyone may
+    /// call this, once per attestation.
+    pub fn slash(ctx: Context<Slash>) -> Result<()> {
+        instructions::settlement::handle_slash(ctx)
     }
 }

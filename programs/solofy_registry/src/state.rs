@@ -123,6 +123,8 @@ pub struct Claim {
     pub quorum: u8,
     /// Copied from the config at creation.
     pub attest_window_slots: u64,
+    /// Copied from the config at creation, so the penalty cannot change after verifiers vote.
+    pub slash_bps: u16,
     pub match_count: u16,
     pub mismatch_count: u16,
     pub build_failed_count: u16,
