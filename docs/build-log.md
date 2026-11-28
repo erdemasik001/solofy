@@ -244,6 +244,7 @@ Length: 118 (0x76) bytes
   - `cargo test --workspace`: **11 passed**. clippy, typechecks and `pnpm -r build`: exit 0. `scripts/check-idl.py` passes, and fails on a deliberately stale copy.
   - Two mistakes caught on the way: the otter discriminator first typed into the IDL was wrong (the unit tests failed; it is now computed with sha256 and equals a real account's bytes). Installing `@types/bn.js` for core made Anchor's types resolve instead of being `any`, which exposed loose typing in `tests/fixture.ts`; fixed with types only, no assertion changed.
   - The first CI run for `6f7e560` **failed** at the new IDL check: the program id also appears as the fixed address of `initialize_config`'s `program` account, and CI builds with throwaway ids. The same oversight was in core, where `Registry` with a custom program id kept the old address on that account. Both now replace every occurrence (one added unit test, **38 passed**). The CI Anchor job was then simulated in a clean copy with throwaway keys before pushing: IDL check ok, 51 passing.
+  - GitHub Actions on commit `c3acb48`: both jobs succeeded; the log shows 11 Rust tests, the IDL check and 51 passing, https://github.com/erdemasik001/solofy/actions/runs/46145675660
 - Sabitlenen versiyonlar: unchanged. New dependencies of `packages/core`:
   - `@anchor-lang/core` 1.2.2: account coder and program client from the IDL.
   - `@solana/web3.js` 1.99.0: RPC and public keys.
