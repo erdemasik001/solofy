@@ -9,6 +9,15 @@ import type { Attestation, Claim, ClaimStatus, Config, Verdict, Verifier, Verifi
 
 export const REGISTRY_PROGRAM_ID = new PublicKey(idl.address);
 
+/**
+ * The IDL for a deployment at `programId`. The id also appears as the fixed address of an
+ * instruction account, so every occurrence is replaced.
+ */
+export function idlFor(programId: PublicKey): SolofyRegistry {
+  const text = JSON.stringify(idl).replaceAll(idl.address, programId.toBase58());
+  return JSON.parse(text) as SolofyRegistry;
+}
+
 type Raw = IdlAccounts<SolofyRegistry>;
 type Num = { toNumber(): number };
 
@@ -104,10 +113,7 @@ export class Registry {
     programId: PublicKey = REGISTRY_PROGRAM_ID,
   ) {
     this.programId = programId;
-    this.program = new Program<SolofyRegistry>(
-      { ...(idl as unknown as SolofyRegistry), address: programId.toBase58() as SolofyRegistry["address"] },
-      { connection },
-    );
+    this.program = new Program<SolofyRegistry>(idlFor(programId), { connection });
   }
 
   async fetchConfig(): Promise<Config> {

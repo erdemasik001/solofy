@@ -6,6 +6,7 @@ import {
   Registry,
   buildReadItYourself,
   configPda,
+  idlFor,
   normalizeConfig,
   normalizeVerifier,
   programDataAddress,
@@ -77,6 +78,17 @@ describe("decoding real devnet accounts through the IDL", () => {
         slashedTotal: 0,
       });
     }
+  });
+});
+
+describe("idlFor", () => {
+  it("replaces the program id everywhere, including fixed account addresses", () => {
+    const other = new PublicKey(deployments.targets.honest.programId);
+    const idl = idlFor(other);
+    const text = JSON.stringify(idl);
+    expect(idl.address).toBe(other.toBase58());
+    expect(text).not.toContain(REGISTRY_PROGRAM_ID.toBase58());
+    expect(text.split(other.toBase58()).length - 1).toBe(2);
   });
 });
 
