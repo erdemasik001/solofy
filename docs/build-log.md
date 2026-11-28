@@ -84,6 +84,7 @@
   - `ProgramClosed` is tested with a real `solana program close`.
   - `anchor build` and `cargo clippy`: 0 warnings. fmt check, `pnpm -r typecheck`, `pnpm typecheck:anchor`, `pnpm -r test` (0 tests), `pnpm -r build`: exit 0.
   - The first run with the new suite had 3 failures: Mocha ran the claims file first, which created the config the lifecycle suite expects to be absent. Fixed by numbering the files.
+  - GitHub Actions on commit `29116a7`: both jobs succeeded; the log shows 9 Rust tests, 37 passing and ProgramData slot 143 → 150, https://github.com/erdemasik001/solofy/actions/runs/46137205862
 - Sabitlenen versiyonlar: platform-tools **v1.57** for `cargo build-sbf` (the Anchor 1.2.2 default; closes the STEP 0 open point). New dependency: `solana-sha256-hasher` 3.1 — computes `source_hash` on-chain.
 - Açık kalanlar / bilinen sınırlar:
   - Not deployed to devnet; `finalize_claim` and `slash` are STEP 4. The `.so` is 303,600 bytes (devnet rent about 1.54 SOL).
