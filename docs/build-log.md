@@ -71,3 +71,23 @@
   - `update_config` applies immediately, including to verifiers already unbonding (withdraw reads the current `unbonding_slots`).
   - An exited verifier's rent is never reclaimed, and that authority cannot register again.
   - `BelowRentExempt` is a defensive check that no test can reach through the public instructions.
+
+## STEP 3 — Registry II: claim + attestation + consensus
+- Tarih/saat (UTC+3): 2026-11-28 13:41 → 13:52
+- Faz: hackathon
+- Yapılanlar: ProgramData validation (`programdata.rs`), `create_claim` with source validation and on-chain `source_hash`, `attest`, the pure consensus rule (`consensus.rs`), Claim and Attestation accounts. Additions approved before coding: (C) `quorum` and `attest_window_slots` are copied into each claim; (D) canonical source inputs (no NUL bytes, non-empty `repo_url`, lowercase 40-hex `commit`, no empty `base_image`). Tests split into `tests/01_registry.ts`, `tests/02_claims.ts`, `tests/helpers.ts`.
+  - **Deviation from the PLAN.md signature:** `create_claim` takes `deploy_slot` as an argument. A seed computed from ProgramData inside `#[account(seeds)]` compiled only through a method call, and then Anchor wrote a broken PDA entry into the IDL (`"path": "program_data.deploy_slot_seed(& target_program) ? "`). The program requires the argument to equal the on-chain slot (`DeploySlotMismatch`), so the requester still cannot choose it.
+- Kanıt:
+  - `anchor test --validator legacy`: **37 passing** (15 lifecycle, 20 claims, 2 skeleton). The suite as committed passed 3 consecutive runs before the platform-tools pin and once after it.
+  - `cargo test --workspace`: **9 passed**. The consensus rule is checked for every tally 0..=8 × 0..=8 with quorum 1..=5; `source_hash` is compared with a value computed by Python `hashlib`.
+  - Real upgrade: the test deploys `target-hello` with `solana program deploy` and upgrades it. ProgramData slot moved 141 → 148 in the last run with identical program bytes; the old claim rejected the next attestation with `TargetUpgraded`.
+  - `ProgramClosed` is tested with a real `solana program close`.
+  - `anchor build` and `cargo clippy`: 0 warnings. fmt check, `pnpm -r typecheck`, `pnpm typecheck:anchor`, `pnpm -r test` (0 tests), `pnpm -r build`: exit 0.
+  - The first run with the new suite had 3 failures: Mocha ran the claims file first, which created the config the lifecycle suite expects to be absent. Fixed by numbering the files.
+- Sabitlenen versiyonlar: platform-tools **v1.57** for `cargo build-sbf` (the Anchor 1.2.2 default; closes the STEP 0 open point). New dependency: `solana-sha256-hasher` 3.1 — computes `source_hash` on-chain.
+- Açık kalanlar / bilinen sınırlar:
+  - Not deployed to devnet; `finalize_claim` and `slash` are STEP 4. The `.so` is 303,600 bytes (devnet rent about 1.54 SOL).
+  - The status can change while the window is open (for example Verified → Disputed). A gate that reads only `status` can pass too early; to be decided before STEP 9.
+  - `otter_pda` is not hashed; whoever creates a claim first sets it. It is informational only.
+  - The first creator also pays the claim rent and appears as `requester`; there is one claim per deployment and source.
+  - The program stores `rebuilt_hash` and `onchain_hash` as reported and does not check them against the verdict.

@@ -2,6 +2,12 @@ import * as anchor from "@anchor-lang/core";
 import { Program } from "@anchor-lang/core";
 import { assert } from "chai";
 import type { SolofyRegistry } from "../target/types/solofy_registry";
+import {
+  confirmedProvider,
+  expectFailure,
+  fundedKeypair as airdroppedKeypair,
+  waitForSlot as waitForSlotOn,
+} from "./helpers";
 
 const { Keypair, PublicKey, LAMPORTS_PER_SOL } = anchor.web3;
 const { BN } = anchor;
@@ -20,15 +26,9 @@ const PARAMS = {
   heartbeatTtlSlots: new BN(750),
 };
 
+// Must run before the other registry suites: it tests initializing a config that does not exist yet.
 describe("solofy_registry: config and verifier lifecycle", () => {
-  // Send and read at the same commitment; otherwise reads can see state from before a transaction.
-  const env = anchor.AnchorProvider.env();
-  const provider = new anchor.AnchorProvider(
-    new anchor.web3.Connection(env.connection.rpcEndpoint, "confirmed"),
-    env.wallet,
-    { commitment: "confirmed", preflightCommitment: "confirmed" },
-  );
-  anchor.setProvider(provider);
+  const provider = confirmedProvider();
   const program = anchor.workspace.solofy_registry as Program<SolofyRegistry>;
   const connection = provider.connection;
   const admin = provider.wallet.publicKey;
@@ -46,34 +46,8 @@ describe("solofy_registry: config and verifier lifecycle", () => {
     return [...bytes];
   };
 
-  async function fundedKeypair(sol = 5): Promise<Keypair> {
-    const keypair = Keypair.generate();
-    const signature = await connection.requestAirdrop(keypair.publicKey, sol * LAMPORTS_PER_SOL);
-    await connection.confirmTransaction(
-      { signature, ...(await connection.getLatestBlockhash()) },
-      "confirmed",
-    );
-    return keypair;
-  }
-
-  async function waitForSlot(target: number): Promise<void> {
-    while ((await connection.getSlot("confirmed")) < target) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-  }
-
-  /** Asserts that a transaction fails and that its error or logs mention `expected`. */
-  async function expectFailure(promise: Promise<unknown>, expected: string): Promise<void> {
-    try {
-      await promise;
-    } catch (error) {
-      const logs = (error as { logs?: string[] }).logs ?? [];
-      const text = [String(error), ...logs].join("\n");
-      assert.include(text, expected);
-      return;
-    }
-    assert.fail(`expected the transaction to fail with "${expected}"`);
-  }
+  const fundedKeypair = (sol = 5) => airdroppedKeypair(connection, sol);
+  const waitForSlot = (target: number) => waitForSlotOn(connection, target);
 
   const initialize = (params: typeof PARAMS, signer?: Keypair) => {
     const builder = program.methods.initializeConfig(params).accountsPartial({

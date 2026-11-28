@@ -1,16 +1,21 @@
 //! Solofy registry: verifier stake, verification claims and attestations.
-//! This version covers the config and the verifier lifecycle.
+//! This version covers the config, the verifier lifecycle, claims and attestations.
 
 use anchor_lang::prelude::*;
 
+pub mod consensus;
 pub mod constants;
 pub mod error;
 pub mod instructions;
+pub mod programdata;
+pub mod source;
 pub mod state;
 
+pub use consensus::*;
 pub use constants::*;
 pub use error::*;
 pub use instructions::*;
+pub use source::*;
 pub use state::*;
 
 declare_id!("7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP");
@@ -54,5 +59,27 @@ pub mod solofy_registry {
     /// Returns the stake after the unbonding period. The account is kept as history.
     pub fn withdraw_stake(ctx: Context<UpdateVerifier>) -> Result<()> {
         instructions::verifier::handle_withdraw_stake(ctx)
+    }
+
+    /// Opens a claim about the target's current deployment. `deploy_slot` must equal the slot in
+    /// the target's ProgramData, so the requester cannot choose it.
+    pub fn create_claim(
+        ctx: Context<CreateClaim>,
+        source: SourceParams,
+        source_hash: [u8; 32],
+        deploy_slot: u64,
+        otter_pda: Option<Pubkey>,
+    ) -> Result<()> {
+        instructions::claim::handle_create_claim(ctx, source, source_hash, deploy_slot, otter_pda)
+    }
+
+    /// Records one verifier's immutable verdict on a claim and recomputes its status.
+    pub fn attest(
+        ctx: Context<Attest>,
+        verdict: Verdict,
+        rebuilt_hash: [u8; 32],
+        onchain_hash: [u8; 32],
+    ) -> Result<()> {
+        instructions::attest::handle_attest(ctx, verdict, rebuilt_hash, onchain_hash)
     }
 }

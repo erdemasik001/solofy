@@ -28,6 +28,32 @@ pub enum RegistryError {
     UnbondingNotFinished,
     #[msg("Verifier account would drop below the rent-exempt minimum")]
     BelowRentExempt,
+    #[msg("Target is not owned by the upgradeable BPF loader (loader v4 and non-upgradeable loaders are not supported)")]
+    UnsupportedLoader,
+    #[msg("Target account is not an upgradeable program account")]
+    NotAProgram,
+    #[msg("program_data does not belong to the target program")]
+    ProgramDataMismatch,
+    #[msg("The target program has been closed")]
+    ProgramClosed,
+    #[msg("repo_url must not be empty")]
+    EmptyRepoUrl,
+    #[msg("A source field is longer than allowed")]
+    SourceFieldTooLong,
+    #[msg("Source fields must not contain a NUL byte")]
+    SourceFieldHasNul,
+    #[msg("commit must be exactly 40 lowercase hex characters")]
+    InvalidCommit,
+    #[msg("base_image must be omitted rather than empty")]
+    EmptyBaseImage,
+    #[msg("source_hash does not match the source fields")]
+    SourceHashMismatch,
+    #[msg("deploy_slot is not the target's current deployment slot")]
+    DeploySlotMismatch,
+    #[msg("The attestation window is closed")]
+    AttestationWindowClosed,
+    #[msg("The target program was upgraded after this claim was created")]
+    TargetUpgraded,
     #[msg("Arithmetic overflow")]
     MathOverflow,
 }

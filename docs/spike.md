@@ -23,8 +23,8 @@ avm install 1.2.2 && avm use 1.2.2
 cargo install solana-verify --version 0.5.2 --locked
 ```
 
-Open point: the Anchor 1.2.2 release notes also mention platform-tools v1.57, while the host
-`cargo-build-sbf` reports v1.54. To be checked at the first `anchor build` (STEP 1).
+Resolved in STEP 3: `anchor build` defaults to platform-tools v1.57, while the host `cargo-build-sbf`
+from Solana CLI 4.1.2 defaults to v1.54. `scripts/build-test-target.sh` passes v1.57.
 
 The global Solana CLI config on this machine points to **mainnet**. It was left untouched; every
 network command passes `-u` and `-k` explicitly.

@@ -1,6 +1,7 @@
 # Architecture
 
-This is the design. So far only the config and verifier lifecycle of `solofy_registry` are implemented;
+This is the design. So far `solofy_registry` implements the config, the verifier lifecycle, claims and
+attestations (not finalization or slashing);
 [build-log.md](build-log.md) records what exists.
 
 ## Overview
@@ -75,6 +76,8 @@ One claim asks: was **this deployment** of this program built from **this source
 - `target_program`, `program_data` (Pubkey), `deploy_slot` (u64, **read on-chain** from ProgramData;
   the requester cannot choose it)
 - `requester`, `created_slot`
+- `quorum`, `attest_window_slots`: **copied from the config at creation**, so a later config update
+  cannot change the rules of an open claim or reopen a closed window
 - source: `repo_url` (String ≤ 200), `commit` (40 hex characters), `library_name` (≤ 64),
   `mount_path` (≤ 128), `base_image` (Option, ≤ 128), `otter_pda` (Option<Pubkey>)
 - `source_hash` ([u8;32]) = sha256(repo_url ‖ 0x00 ‖ commit ‖ 0x00 ‖ library_name ‖ 0x00 ‖
@@ -83,9 +86,20 @@ One claim asks: was **this deployment** of this program built from **this source
 - `first_attest_slot` (Option<u64>), `status` (`Pending | Verified | Disputed | Rejected`),
   `finalized`, `final_status`, `bump`
 
+All fixed-size fields are stored first, so their offsets never move; `first_attest_slot`, the source
+strings and `otter_pda` come last. `otter_pda` is not covered by `source_hash` and is whatever the
+first requester wrote: it is informational, and build parameters must come from the hashed fields.
+
+Source rules, which keep one source from having two hashes and two sources from sharing one:
+`repo_url` is required, `commit` is exactly 40 lowercase hex characters, no field contains a NUL
+byte, and `base_image` is omitted rather than empty.
+
+The window is open while `now < first_attest_slot + attest_window_slots`. Before the first
+attestation a claim has no deadline.
+
 ### Attestation — seeds `["attestation", claim, verifier_authority]`
 
-`claim`, `verifier`, `verdict` (`Match | Mismatch | BuildFailed`), `rebuilt_hash`, `onchain_hash`,
+`claim`, `verifier` (the authority key), `verdict` (`Match | Mismatch | BuildFailed`), `rebuilt_hash`, `onchain_hash`,
 `slot`, `slashed` (bool), `bump`. **There is no update instruction**: a verifier speaks once per claim.
 
 ### Status rule (conservative consensus)
@@ -121,7 +135,7 @@ The status is recomputed on every `attest`.
 | heartbeat | active verifier | last_heartbeat_slot = now |
 | request_unstake | active verifier | status = Unbonding |
 | withdraw_stake | unbonding verifier | after unbonding_slots, return stake; status = Exited. The account is not closed, so `slashed_total` stays and the authority cannot register again |
-| create_claim(source…) | anyone | validate target accounts, read ProgramData.slot, compute source_hash |
+| create_claim(source, source_hash, deploy_slot, otter_pda) | anyone | validate target accounts; check `source_hash` and `deploy_slot` against the values computed and read on-chain |
 | attest(verdict, rebuilt_hash, onchain_hash) | active verifier | window open, deploy slot unchanged, not yet attested |
 | finalize_claim | anyone | write final_status after the window |
 | slash | anyone | rule above |
@@ -129,7 +143,8 @@ The status is recomputed on every `attest`.
 **ProgramData validation (`create_claim`, `attest`):** the target account must be owned by
 BPFLoaderUpgradeable and the address in `UpgradeableLoaderState::Program { programdata_address }`
 must match the given `program_data`. `slot` and `upgrade_authority_address` are read from
-ProgramData. Loader v4 and non-upgradeable loaders are out of scope and return a clear error.
+ProgramData. `deploy_slot` is an instruction argument only so that it can be a PDA seed in the IDL;
+the program rejects any value other than the one on-chain. Loader v4 and non-upgradeable loaders are out of scope and return a clear error.
 
 ### Gate (`solofy_gate` crate + `solofy_demo_vault` program)
 
