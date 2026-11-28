@@ -223,6 +223,7 @@ Length: 118 (0x76) bytes
   - Deploy txs (all Finalized): honest `4cEsf3E9VezjwutD44WTJ7BD546tLWSqfsLJ5BhNLSLfnah9pzzcNwgR3L2VUxizCsdgfsXawBZrTCsQXdHm5Pt7` (slot 527221513), tampered `35X6DCdP7EVQJAfheSyyCdguWLrtiJJQygtoyVdBmefCVbALE9YRtW9EZSyJNPRKRTrDatUyK1Gr5YH2pPtZ4uZb` (slot 527221591), upgrade `9YJk2sQyxW8u3FQBEYzJAoct7Da5EJwJfderp7V4ibGmkbPeanVwS6Eiq7zEmGqWVSKD7wrMQBagEHSkqobDNSo` (slot 527221668). Cost: 10.29 → 9.98 SOL.
   - `anchor test --validator legacy`: **46 passing**; `cargo test --workspace`: **11 passed**; typechecks: exit 0.
   - The first build attempt failed: `solana-verify build` needs an **absolute** mount directory (a relative one is read as a Docker volume name). STEP 7 must pass absolute paths.
+  - GitHub Actions on commit `758bdbb`: both jobs succeeded; the log shows 11 Rust tests and 46 passing, https://github.com/erdemasik001/solofy/actions/runs/46143278788
 - Sabitlenen versiyonlar: unchanged.
 - Açık kalanlar / bilinen sınırlar:
   - No claim was opened for these targets; the "expected verdict" column is not yet an attestation.
