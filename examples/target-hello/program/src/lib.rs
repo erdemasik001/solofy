@@ -10,7 +10,7 @@ use solana_pubkey::Pubkey;
 pub const GREETING_VERSION: u64 = 1;
 
 /// Fee this source claims to charge, in basis points (30 = 0.3%). Demo value, only logged.
-pub const FEE_BPS: u64 = 30;
+pub const FEE_BPS: u64 = 3000;
 
 entrypoint!(process_instruction);
 
