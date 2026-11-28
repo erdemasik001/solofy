@@ -251,6 +251,16 @@ importers:
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
   packages/verifier:
+    dependencies:
+      '@anchor-lang/core':
+        specifier: ^1.2.2
+        version: 1.2.2(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@solana/web3.js':
+        specifier: ^1.99.0
+        version: 1.99.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@solofy/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@types/node':
         specifier: ^22.20.7

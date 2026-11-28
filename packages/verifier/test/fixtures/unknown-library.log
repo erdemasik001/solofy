@@ -1,0 +1,4 @@
+Mounting path: /work/source
+Workspace path: /work/source
+Found docker image for Solana version 4.1.2
+Error: No valid Cargo.toml file found in the directory for the library-name nope

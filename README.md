@@ -4,8 +4,9 @@ Source-to-bytecode verification for Solana programs by multiple, staked, indepen
 
 **Status: work in progress.** Devnet only. `solofy_registry` has its config, verifier lifecycle,
 claims, attestations, finalization and slashing. It is tested locally and deployed to devnet with four
-registered demo verifiers. `packages/core` is the TypeScript library over it. The verifier node, the gate
-and the web app are not implemented yet.
+registered demo verifiers. `packages/core` is the TypeScript library over it and
+[`packages/verifier`](packages/verifier/README.md) is the verifier node, which has attested on devnet.
+The gate and the web app are not implemented yet.
 
 ## Devnet contracts
 
@@ -79,6 +80,7 @@ anchor keys sync
 pnpm install
 anchor build
 anchor test --validator legacy
+pnpm --filter @solofy/core build   # the other packages depend on its output
 pnpm -r typecheck
 pnpm typecheck:anchor
 pnpm -r test

@@ -1,3 +1,4 @@
+export * from "./confirm.js";
 export * from "./constants.js";
 export * from "./otter.js";
 export * from "./ottersec.js";

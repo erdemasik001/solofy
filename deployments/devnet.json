@@ -102,5 +102,50 @@
         "status": "not applied (STEP 8)"
       }
     }
+  },
+  "step7Claims": {
+    "note": "Verifier node acceptance run. These use a commit whose target source is identical to the demo claim commit, so the demo claims stay unused.",
+    "honest": {
+      "claim": "3mGMXZUBnYSTfbbzM6rkfsMEY7Ww2f5Je7pdjkGMLXEB",
+      "target": "7muHszZdG7ALftGkfVckTa9FXCLS1og1noRGfk2xTQca",
+      "deploySlot": 527221513,
+      "repoUrl": "https://github.com/erdemasik001/solofy",
+      "commit": "222e9b8e88b964077a115b6dc114a16dec40b1a6",
+      "createTx": "2ZJww2R7t8Y5m7hindSQJ4zpzEbUjyUYdrSQq9FXVbpNGBtSRgR76SEup3sfFC3zDiw1iGsvXYH1SMLRX72F1adu",
+      "attestations": [
+        {
+          "verifier": "verifier-a",
+          "verdict": "match",
+          "rebuiltHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+          "onchainHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+          "tx": "24eB6Sidwq1otgWQsUHAd9bfteNTBxQ4bzHkyKiu22HzzAJLNw34aW6TnZcziLh2zbc1RuKcTHCfVftTALgKpMcz"
+        }
+      ]
+    },
+    "tampered": {
+      "claim": "De4stt8CxHbaQNEogYFHjPCYtij2yPpindSnKLCmRjnw",
+      "target": "BfvfhvyeMZ3RnAn8VXgW5gxE1b2UmQDdnXSa7TrU9TsA",
+      "deploySlot": 527221591,
+      "repoUrl": "https://github.com/erdemasik001/solofy",
+      "commit": "222e9b8e88b964077a115b6dc114a16dec40b1a6",
+      "createTx": "2Mietsx39Dr97JEhtsHTfqYcpv8YBm8Ls7tefyVgEuK1AFB9cqhBfMJjaJ2VNDrYf5UkJrQBn9nAP9eCaVFqwqxg",
+      "attestations": [
+        {
+          "verifier": "verifier-a",
+          "verdict": "mismatch",
+          "rebuiltHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+          "onchainHash": "fd518b009e7bf560183d32c8418fa9b6c970d49da37922f82d6423245e7f698b",
+          "tx": "3AgMnLVZbzLzVWfhupiaBVe8qQ3DZwsUewQcJGq2cpkYMTGztLDJr5HqTDsTLJvNX2HQzDTyTLBwNn3Y9QC4Fa2c"
+        }
+      ]
+    },
+    "notAllowlisted": {
+      "claim": "BkU5Bn54MHKGKnJKM7aoc1r6eDWmKVjfj9qywS5T8Xu8",
+      "target": "7muHszZdG7ALftGkfVckTa9FXCLS1og1noRGfk2xTQca",
+      "deploySlot": 527221513,
+      "repoUrl": "https://example.com/not-allowlisted",
+      "commit": "222e9b8e88b964077a115b6dc114a16dec40b1a6",
+      "createTx": "2nLDodPU73TeksFgMTfsUaRHuwLG6MYjHCWi76B5ffXrDw5493rsvTbBKW3PuMuTmi4d1mUyUXLX86LT4DQcKDx2"
+    }
   }
 }

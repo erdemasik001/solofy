@@ -1,0 +1,5 @@
+Mounting path: /work/source
+Workspace path: /work/source
+Found docker image for Solana version 4.1.2
+failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory
+Error: Status: exit status: 1, Ok("")

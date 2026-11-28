@@ -1,0 +1,42 @@
+Mounting path: /work/source
+Workspace path: /work/source
+Found docker image for Solana version 4.1.2
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+Workdir: /build
+Building program at /build//program/
+Building manifest path: /build//program/Cargo.toml
+No Docker resource limits are set.
+You can set the SVB_DOCKER_MEMORY_LIMIT and SVB_DOCKER_CPU_LIMIT environment variables to limit Docker resources.
+For example: SVB_DOCKER_MEMORY_LIMIT=2g SVB_DOCKER_CPU_LIMIT=2.
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+Using container Rust toolchain: 1.95.0-x86_64-unknown-linux-gnu
+   Compiling solana-define-syscall v4.0.1
+   Compiling five8_core v1.0.0
+   Compiling solana-hash v4.7.0
+   Compiling solana-define-syscall v5.4.0
+   Compiling solana-program-error v3.0.1
+   Compiling solana-atomic-u64 v3.0.1
+   Compiling sha2-const-stable v0.1.0
+   Compiling solana-sanitize v3.0.1
+   Compiling solana-program-memory v3.1.0
+   Compiling solana-msg v3.1.0
+   Compiling solana-sha256-hasher v3.1.0
+   Compiling five8_const v1.0.0
+   Compiling five8 v1.0.0
+   Compiling solana-address v2.9.1
+   Compiling solana-pubkey v4.4.0
+   Compiling solana-address v1.1.0
+   Compiling solana-account-info v3.2.0
+   Compiling solana-pubkey v3.0.0
+   Compiling solana-program-entrypoint v3.1.1
+   Compiling target-hello v0.1.0 (/build/program)
+error: this file contains an unclosed delimiter
+  --> program/src/lib.rs:29:35
+   |
+29 | pub fn broken( -> u64 { missing }
+   |              -                   ^
+   |              |
+   |              unclosed delimiter
+
+error: could not compile `target-hello` (lib) due to 1 previous error
+Error: Failed to cargo build

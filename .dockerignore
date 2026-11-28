@@ -1,0 +1,11 @@
+# Keypairs and local state must never enter an image.
+keys/
+.env
+.env.*
+**/node_modules
+**/dist
+**/target
+.git
+.anchor
+.verifier-work
+test-ledger

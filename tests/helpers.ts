@@ -1,5 +1,6 @@
 import * as anchor from "@anchor-lang/core";
 import { assert } from "chai";
+import { confirmOverHttp } from "../packages/core/dist/index.js";
 
 const { Keypair, LAMPORTS_PER_SOL } = anchor.web3;
 type Connection = anchor.web3.Connection;
@@ -10,8 +11,11 @@ type Connection = anchor.web3.Connection;
  */
 export function confirmedProvider(): anchor.AnchorProvider {
   const env = anchor.AnchorProvider.env();
+  const connection = new anchor.web3.Connection(env.connection.rpcEndpoint, "confirmed");
+  // Confirming through the WebSocket intermittently loses notifications from the test validator.
+  confirmOverHttp(connection as never);
   const provider = new anchor.AnchorProvider(
-    new anchor.web3.Connection(env.connection.rpcEndpoint, "confirmed"),
+    connection,
     env.wallet,
     { commitment: "confirmed", preflightCommitment: "confirmed" },
   );

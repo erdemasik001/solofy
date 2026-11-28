@@ -256,3 +256,28 @@ Length: 118 (0x76) bytes
   - otter-verify has no PDA for the demo targets; the reader returns an empty list for them. Any signer can publish such a PDA.
   - `getProgramAccounts` calls may be limited by public RPC endpoints.
   - `computeRiskFacts` belongs to STEP 10B and is not here.
+
+## STEP 7 — packages/verifier (node)
+- Tarih/saat (UTC+3): 2026-11-28 16:01 → 23:58 (paused by the user from 16:20 to 23:18)
+- Faz: hackathon
+- Yapılanlar: verifier node (config, watcher with subscription and 30 s polling, one-at-a-time queue, git + `solana-verify` build engine, attest, heartbeat every 2 min, JSON logs, graceful shutdown, evil mode), `scripts/create-claim.ts`, Dockerfile, `.dockerignore`, README with security notes. Approved additions: (H) a claim's `base_image` is refused unless pinned by digest in `VERIFIER_BASE_IMAGE_ALLOWLIST`, empty by default, because whoever picks the build image decides the binary; (I) `BuildFailed` is attested only when the compiler rejected the source, and infrastructure trouble casts no vote; (J) these devnet claims use commit `222e9b8`, whose `examples/target-hello` is identical to `ff705f0`, so the demo claims stay unused.
+  - The watcher votes on any claim that is not finalized and has an open window, not only on `Pending` ones as PLAN.md words it; otherwise nobody could vote after two matches.
+  - `confirmOverHttp` added to core: used by the verifier and the tests.
+- Kanıt:
+  - Devnet, verifier-a, real builds from GitHub (logs: 12 s and 10 s per build):
+    - honest, claim `3mGMXZUBnYSTfbbzM6rkfsMEY7Ww2f5Je7pdjkGMLXEB`: **Match**, tx `24eB6Sidwq1otgWQsUHAd9bfteNTBxQ4bzHkyKiu22HzzAJLNw34aW6TnZcziLh2zbc1RuKcTHCfVftTALgKpMcz`
+    - tampered, claim `De4stt8CxHbaQNEogYFHjPCYtij2yPpindSnKLCmRjnw`: **Mismatch** (rebuilt `3031887b…`, on-chain `fd518b00…`), tx `3AgMnLVZbzLzVWfhupiaBVe8qQ3DZwsUewQcJGq2cpkYMTGztLDJr5HqTDsTLJvNX2HQzDTyTLBwNn3Y9QC4Fa2c`
+    - non-allowlisted repository, claim `BkU5Bn54MHKGKnJKM7aoc1r6eDWmKVjfj9qywS5T8Xu8`: logged `claim_skipped` / `repository_not_allowlisted`; no build, no attestation on-chain
+    - heartbeat tx `4TixSNVVDbUKD4fSnG2Dc5XHZpXcf1cnLixyyFmLC1VvoqYxTmgCTwVpq2UDMRZfzJFgnq2XZjcsHpUvrA4sTATF`. All six transactions are Finalized; attestations re-read from the chain with core. On SIGTERM the node logged `stopped` and left no container or work directory.
+  - Tests: verifier unit **50 passed**, core unit **43 passed**, `anchor test --validator legacy` **56 passing** (5 run the node against the local registry with a fake build engine), `cargo test` 11 passed. Both CI jobs were simulated in a clean copy before pushing.
+  - **Build containers leak without cleanup:** measured with real Docker, `solana-verify build` leaves its container running after a compile error and after SIGINT (it removes it on success). The node removes containers whose mount source is exactly its job directory. Verified with real Docker for a compile error and for an abort, with an unrelated container left running.
+  - `docker build` succeeds (159 MB, arm64). The image contains no keys or `.env`; a build run from inside the container through a sibling container produced `3031887b…`.
+  - Problems found and fixed on the way: in three local runs, transactions were reported unconfirmed after 2–5 minutes. Checked on one of them: the transaction had executed successfully, so the WebSocket confirmation was lost; the cause of that is **not known** (WebSocket library versions had not changed since STEP 6). Confirmation now polls `getSignatureStatuses`; the next two full runs had no timeouts. The CI TypeScript job would have failed because the verifier type-checks against core's build output; core is now built first.
+- Sabitlenen versiyonlar: unchanged. Verifier image: `node:22-bookworm-slim`, `docker:29-cli`, `rust:1.89-bookworm`, solana-verify 0.5.2. New dependencies of `packages/verifier`: `@solofy/core`, `@anchor-lang/core`, `@solana/web3.js` (already used by core).
+- Açık kalanlar / bilinen sınırlar:
+  - A build has network access and is not sandboxed beyond Docker's defaults; the repository allowlist is the protection. Build scripts could download code.
+  - If the node is killed with SIGKILL during a build, the container stays.
+  - The Docker image was not run as a live verifier against devnet; the Docker socket gives the container root-equivalent access to the host.
+  - A commit or library that does not exist casts no vote (retried 3 times), so such claims stay `Pending`.
+  - Evil mode has run only on localnet.
+  - The three claims above stay on devnet unfinalized; the non-allowlisted one can never be finalized unless someone attests to it.

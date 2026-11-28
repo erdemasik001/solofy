@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Packages that depend on @solofy/core type-check against its build output.
+      - run: pnpm --filter @solofy/core build
       - run: pnpm -r typecheck
       - run: pnpm -r test
       - run: pnpm -r build
