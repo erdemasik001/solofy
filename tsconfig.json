@@ -3,7 +3,15 @@
   "compilerOptions": {
     "module": "commonjs",
     "moduleResolution": "node10",
-    "types": ["mocha", "chai", "node"]
+    "types": [
+      "mocha",
+      "chai",
+      "node"
+    ],
+    "resolveJsonModule": true
   },
-  "include": ["tests/**/*.ts"]
+  "include": [
+    "tests/**/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

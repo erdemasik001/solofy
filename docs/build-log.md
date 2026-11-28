@@ -92,3 +92,113 @@
   - `otter_pda` is not hashed; whoever creates a claim first sets it. It is informational only.
   - The first creator also pays the claim rent and appears as `requester`; there is one claim per deployment and source.
   - The program stores `rebuilt_hash` and `onchain_hash` as reported and does not check them against the verdict.
+
+## STEP 4 — Registry III: finalize + slash + devnet deploy
+- Tarih/saat (UTC+3): 2026-11-28 14:20 → 14:33
+- Faz: hackathon
+- Yapılanlar: `finalize_claim` and `slash` (strict minority loses; stake goes to the incinerator; one slash per attestation). Addition approved before coding: (E) `slash_bps` is copied into each claim. Shared test code moved to `tests/fixture.ts` (the STEP 3 suite keeps its 20 tests). `[workspace.metadata.cli]` for solana-verify; `scripts/devnet-setup.ts` (idempotent, refuses any cluster that is not devnet); `deployments/devnet.json`; devnet address in the README. No new dependencies.
+- Kanıt:
+  - `anchor test --validator legacy`: **46 passing** (15 lifecycle, 20 claims, 9 settlement, 2 skeleton).
+  - `cargo test --workspace`: **11 passed**. `anchor build` and clippy: 0 warnings; fmt, typechecks, `pnpm -r test` (0 tests) and `pnpm -r build`: exit 0.
+  - Verifiable build from a fresh clone of commit `9dd7d3b` (123 s, 355,360 bytes): executable hash = devnet program hash = `e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337`.
+  - Devnet deploy tx `PFhAJevdUQ9crKkNXHBfJqap9GPzmNGBJR4gu4Hz9LpeY5u5BqWpXwDLG2z9FMKr564J7w7mCvPUCsCZyPPLGyd`, slot 527213507. initialize_config tx `4QM3SWLaHFQd7t7iPjij6nxf8BG5PgQNNM6RU5yhkHHFwor8LTo6yMRMCfd2Yht41mPWek2mUmevU9cN8aqkGGzu`. Funding and registration txs for the four verifiers are in `deployments/devnet.json`. `solana confirm` reports all 10 as Finalized.
+  - The setup script's second run changed nothing. Pointed at mainnet it stops before sending anything. Its first devnet run also stopped: the devnet genesis hash typed into the script was wrong; it was corrected from `solana genesis-hash -u devnet`.
+  - Devnet accounts (config, then verifiers a, b, c, evil):
+
+```
+$ solana account 7Ago26Emwx8hwChiyw2Qtai8kKh6LjQXk7PyGhyzVY4E -u devnet
+
+Public Key: 7Ago26Emwx8hwChiyw2Qtai8kKh6LjQXk7PyGhyzVY4E
+Balance: 0.00103632 SOL
+Owner: 7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP
+Executable: false
+Rent Epoch: 18446744073709551615
+Length: 76 (0x4c) bytes
+0000:   9b 0c aa e0  1e fa cc 82  50 b4 1b b1  17 38 65 1e   ........P....8e.
+0010:   27 de d2 06  bb c3 43 c0  f1 03 a8 77  07 e8 62 08   '.....C....w..b.
+0020:   3f 4e 30 3f  8d 44 82 2f  00 65 cd 1d  00 00 00 00   ?N0?.D./.e......
+0030:   02 dc 05 00  00 00 00 00  00 b8 0b 00  00 00 00 00   ................
+0040:   00 88 13 ee  02 00 00 00  00 00 00 ff                ............
+
+
+$ solana account 47sbari8acXT8hSj4GhgtXogK9AJF6GUFC1oBKiBTtoC -u devnet
+
+Public Key: 47sbari8acXT8hSj4GhgtXogK9AJF6GUFC1oBKiBTtoC
+Balance: 0.50124968 SOL
+Owner: 7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP
+Executable: false
+Rent Epoch: 18446744073709551615
+Length: 118 (0x76) bytes
+0000:   c3 b1 b9 47  48 3d 4d 70  86 9e 59 79  6a 1f 7c 0c   ...GH=Mp..Yyj.|.
+0010:   41 43 f3 2c  1b 85 3f 4c  62 cd 4c ff  c3 71 35 b7   AC.,..?Lb.L..q5.
+0020:   07 84 ac f8  20 17 22 24  76 65 72 69  66 69 65 72   .... ."$verifier
+0030:   2d 61 00 00  00 00 00 00  00 00 00 00  00 00 00 00   -a..............
+0040:   00 00 00 00  00 00 00 00  00 65 cd 1d  00 00 00 00   .........e......
+0050:   00 77 a4 6c  1f 00 00 00  00 00 00 00  00 00 00 00   .w.l............
+0060:   00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00   ................
+0070:   00 00 00 00  00 ff                                   ......
+
+
+$ solana account 2gqzZ56rBTMCVDstwJb6PZjAHf27AEdKg8SgWwBHxN5S -u devnet
+
+Public Key: 2gqzZ56rBTMCVDstwJb6PZjAHf27AEdKg8SgWwBHxN5S
+Balance: 0.50124968 SOL
+Owner: 7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP
+Executable: false
+Rent Epoch: 18446744073709551615
+Length: 118 (0x76) bytes
+0000:   c3 b1 b9 47  48 3d 4d 70  e1 58 34 fe  0b 3e f6 37   ...GH=Mp.X4..>.7
+0010:   8f 36 96 a5  f5 e9 1d 5c  61 86 c4 2c  b6 d4 66 7c   .6.....\a..,..f|
+0020:   23 5b 3f 05  8f 36 f1 d5  76 65 72 69  66 69 65 72   #[?..6..verifier
+0030:   2d 62 00 00  00 00 00 00  00 00 00 00  00 00 00 00   -b..............
+0040:   00 00 00 00  00 00 00 00  00 65 cd 1d  00 00 00 00   .........e......
+0050:   00 80 a4 6c  1f 00 00 00  00 00 00 00  00 00 00 00   ...l............
+0060:   00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00   ................
+0070:   00 00 00 00  00 ff                                   ......
+
+
+$ solana account HAik4s4tSp89bV5E5WHNqcSY88wgRdjmXh1EZJ6SXn16 -u devnet
+
+Public Key: HAik4s4tSp89bV5E5WHNqcSY88wgRdjmXh1EZJ6SXn16
+Balance: 0.50124968 SOL
+Owner: 7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP
+Executable: false
+Rent Epoch: 18446744073709551615
+Length: 118 (0x76) bytes
+0000:   c3 b1 b9 47  48 3d 4d 70  3b dd 36 c7  d2 32 ca a1   ...GH=Mp;.6..2..
+0010:   75 e6 17 03  5c 63 90 36  ef 71 ed 4f  9d a8 fa 6c   u...\c.6.q.O...l
+0020:   83 60 cd 16  78 4a f6 af  76 65 72 69  66 69 65 72   .`..xJ..verifier
+0030:   2d 63 00 00  00 00 00 00  00 00 00 00  00 00 00 00   -c..............
+0040:   00 00 00 00  00 00 00 00  00 65 cd 1d  00 00 00 00   .........e......
+0050:   00 8c a4 6c  1f 00 00 00  00 00 00 00  00 00 00 00   ...l............
+0060:   00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00   ................
+0070:   00 00 00 00  00 ff                                   ......
+
+
+$ solana account AqfX86S2tqDopaoSxZM3qRmV1VkacyDJodvRgpZBnRKn -u devnet
+
+Public Key: AqfX86S2tqDopaoSxZM3qRmV1VkacyDJodvRgpZBnRKn
+Balance: 0.50124968 SOL
+Owner: 7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP
+Executable: false
+Rent Epoch: 18446744073709551615
+Length: 118 (0x76) bytes
+0000:   c3 b1 b9 47  48 3d 4d 70  bd c8 b2 66  70 51 55 e2   ...GH=Mp...fpQU.
+0010:   ec d9 9d 0b  0a 6c 16 93  e7 ca 53 db  25 0f 48 57   .....l....S.%.HW
+0020:   27 00 f2 84  b2 11 9b 24  76 65 72 69  66 69 65 72   '......$verifier
+0030:   2d 65 76 69  6c 00 00 00  00 00 00 00  00 00 00 00   -evil...........
+0040:   00 00 00 00  00 00 00 00  00 65 cd 1d  00 00 00 00   .........e......
+0050:   00 94 a4 6c  1f 00 00 00  00 00 00 00  00 00 00 00   ...l............
+0060:   00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00   ................
+0070:   00 00 00 00  00 fe                                   ......
+
+
+```
+
+- Sabitlenen versiyonlar: unchanged.
+- Açık kalanlar / bilinen sınırlar:
+  - **PLAN.md's "incinerator balance increased" cannot be observed as a balance:** the runtime burns those lamports at the end of the block. The test asserts +250,000,000 lamports in the slash transaction's pre/post balances, and the balance read afterwards is 0.
+  - `finalize_claim` and `slash` have not run on devnet yet (STEP 8). Nothing calls them automatically; if nobody calls `slash` before unbonding ends, the stake can be withdrawn.
+  - A claim nobody attests to can never be finalized.
+  - The deployer is both the program upgrade authority and the config admin: a single key that can change the program and the parameters. All four verifier keys are on one machine.
+  - The local test suite now takes about 4 minutes because settlement tests wait for windows to close.

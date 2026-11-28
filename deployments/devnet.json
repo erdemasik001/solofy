@@ -1,0 +1,55 @@
+{
+  "cluster": "devnet",
+  "registry": {
+    "programId": "7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP",
+    "programData": "Hg9W2nG3rhY9d2GEXpe64px3fXYjUUNVFn5stVMnde52",
+    "upgradeAuthority": "6S2uTQMZArbw4AahUqnZwV9vPR3xRx4SJiyRvBDykpSr",
+    "deploySlot": 527213507,
+    "deployTx": "PFhAJevdUQ9crKkNXHBfJqap9GPzmNGBJR4gu4Hz9LpeY5u5BqWpXwDLG2z9FMKr564J7w7mCvPUCsCZyPPLGyd",
+    "verifiableBuild": {
+      "repository": "https://github.com/erdemasik001/solofy",
+      "commit": "9dd7d3b257e071e5876efb39a0a64ea83c68953c",
+      "command": "solana-verify build --library-name solofy_registry",
+      "executableHash": "e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337",
+      "programHash": "e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337"
+    }
+  },
+  "config": {
+    "address": "7Ago26Emwx8hwChiyw2Qtai8kKh6LjQXk7PyGhyzVY4E",
+    "initializeTx": "4QM3SWLaHFQd7t7iPjij6nxf8BG5PgQNNM6RU5yhkHHFwor8LTo6yMRMCfd2Yht41mPWek2mUmevU9cN8aqkGGzu",
+    "params": {
+      "minStakeLamports": 500000000,
+      "quorum": 2,
+      "attestWindowSlots": 1500,
+      "unbondingSlots": 3000,
+      "slashBps": 5000,
+      "heartbeatTtlSlots": 750
+    }
+  },
+  "verifiers": {
+    "verifier-a": {
+      "authority": "A4VgF7RHDQQ4HQ7n4gffrKKAsjTFD4vGpy3nodUM5FZm",
+      "pda": "47sbari8acXT8hSj4GhgtXogK9AJF6GUFC1oBKiBTtoC",
+      "fundTx": "5F7fFup8AYaS6owafYyTEKNzYDMXYdyveA4xYncAMdtYv3pPZUv3PT2GZcSK8VehBHu6sUsBG4EL3XcGdzxfn7mx",
+      "registerTx": "21GqZr9xvfWEGy61Pm2JDkH6paKuFRWKTHEs9FzePMAC74b9F6wm7tNYd9jJH8fv7fzKqQiaCJ9LvBpr3wMnPNu6"
+    },
+    "verifier-b": {
+      "authority": "GAek5VhiX9skyiXEF5Ugekhd8sw7spzrDHESdqotn5Up",
+      "pda": "2gqzZ56rBTMCVDstwJb6PZjAHf27AEdKg8SgWwBHxN5S",
+      "fundTx": "QCtGyz5nzPJHB9EfTmcS9FTqsjeTg2iSUoU1kCFkJqnUjjXBFBSiSSfzeYVBJHiKna7jkkbDgEbnuPrWyW1iYor",
+      "registerTx": "48bGu5BscVaWkm65g1U4NRwcj4oSi7WYNsEkqybdXdHXjegZwo34eN2HEaUAYaVu4qZcwnzw5SQKDciFjQkhRszy"
+    },
+    "verifier-c": {
+      "authority": "52ghRWAbRK29aUi4CGa3SJmz76XPW9qS88Zbpn7Drp1k",
+      "pda": "HAik4s4tSp89bV5E5WHNqcSY88wgRdjmXh1EZJ6SXn16",
+      "fundTx": "55FJSdL5eWtNBgiwtgB4EZnB1LbGNFJWjCutPsj3KsNunfRttswhJYbF86cpXXRfuLNdQ9LQYmdpdh6mf9E1WdUr",
+      "registerTx": "4SEsipqNMwUCRs4ejh56CtFPPbbw16egAFh41hRRPbMEZiobrctZgvbAX7zRTLu9TF4cP6so2FgdMwqBhjY4JKSV"
+    },
+    "verifier-evil": {
+      "authority": "DmqZ2e1DuVDouKSCV4dzpFWErfZfnjezTaeHuUi4VoHV",
+      "pda": "AqfX86S2tqDopaoSxZM3qRmV1VkacyDJodvRgpZBnRKn",
+      "fundTx": "4PonHfqAvpbQG5a4WNGC3DvysVB4Hr5HfZG3rGMUzgfxPfiatCbCCqf7eDZ9kpKCCW2dbd2iMUW4zmRXY7hyUZHv",
+      "registerTx": "MmutuamdPsBCbqMds389112iKJpbWfNQFNdQEsvSbvdRnvgrM66ev8rKYKzPD5ihq5EcszNKPRhF8yS72EdhKGs"
+    }
+  }
+}

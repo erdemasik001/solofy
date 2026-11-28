@@ -3,8 +3,19 @@
 Source-to-bytecode verification for Solana programs by multiple, staked, independent verifiers.
 
 **Status: work in progress.** Devnet only. `solofy_registry` has its config, verifier lifecycle,
-claims, attestations, finalization and slashing, tested locally. The verifier node, the gate and the web
-app are not implemented yet.
+claims, attestations, finalization and slashing. It is tested locally and deployed to devnet with four
+registered demo verifiers. The verifier node, the gate and the web app are not implemented yet.
+
+## Devnet contracts
+
+| Program | Address |
+|---|---|
+| `solofy_registry` | [`7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP`](https://explorer.solana.com/address/7PtiwEYkhaVaXqCX2aGtoeP2Edi9QyL19BCkrE85eNmP?cluster=devnet) |
+
+The deployed registry is a verifiable build: `solana-verify build --library-name solofy_registry` on a
+fresh clone at commit `9dd7d3b` gives the same hash as `solana-verify get-program-hash` for the program
+on devnet (`e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337`). All devnet addresses and
+transactions are in [deployments/devnet.json](deployments/devnet.json).
 
 ## Idea
 
