@@ -17,6 +17,29 @@ fresh clone at commit `9dd7d3b` gives the same hash as `solana-verify get-progra
 on devnet (`e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337`). All devnet addresses and
 transactions are in [deployments/devnet.json](deployments/devnet.json).
 
+### Demo targets
+
+Three deployments of [`examples/target-hello`](examples/target-hello), a program that moves no funds and
+only logs its constants. A claim for each one points at the same clean source, commit
+[`ff705f0`](https://github.com/erdemasik001/solofy/tree/ff705f0d554663cc180a7dee3e77265e50fb09b7/examples/target-hello).
+
+| Target | Address | Built from | Program hash | Expected verdict |
+|---|---|---|---|---|
+| honest | [`7muHszZd…`](https://explorer.solana.com/address/7muHszZdG7ALftGkfVckTa9FXCLS1og1noRGfk2xTQca?cluster=devnet) | `ff705f0` | `3031887b…` | Match |
+| tampered | [`Bfvfhvye…`](https://explorer.solana.com/address/BfvfhvyeMZ3RnAn8VXgW5gxE1b2UmQDdnXSa7TrU9TsA?cluster=devnet) | `1918a3c` (`demo/tampered`) | `fd518b00…` | Mismatch |
+| upgrade | [`2FxGarvX…`](https://explorer.solana.com/address/2FxGarvX1NKA9qbyRzsT2Cu2BPg9jzPgaFGqjkS8AQ9K?cluster=devnet) | `ff705f0`, to be upgraded to `ee95c95` | `3031887b…` | Match until upgraded |
+
+The tampered binary differs from the source it claims by **one line**
+([compare](https://github.com/erdemasik001/solofy/compare/ff705f0...1918a3c)):
+
+```diff
+-pub const FEE_BPS: u64 = 30;
++pub const FEE_BPS: u64 = 3000;
+```
+
+The source says the fee is 0.3%; the deployed binary was built with 30%. The fee is a demo value that is
+only logged. The `demo/*` branches exist for this demo and are not meant to be merged.
+
 ## Idea
 
 `solana-verify` shows that a build can be reproduced. Solofy is designed to answer the next question,

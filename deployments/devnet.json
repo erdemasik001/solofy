@@ -51,5 +51,56 @@
       "fundTx": "4PonHfqAvpbQG5a4WNGC3DvysVB4Hr5HfZG3rGMUzgfxPfiatCbCCqf7eDZ9kpKCCW2dbd2iMUW4zmRXY7hyUZHv",
       "registerTx": "MmutuamdPsBCbqMds389112iKJpbWfNQFNdQEsvSbvdRnvgrM66ev8rKYKzPD5ihq5EcszNKPRhF8yS72EdhKGs"
     }
+  },
+  "targets": {
+    "source": {
+      "repository": "https://github.com/erdemasik001/solofy",
+      "mountPath": "examples/target-hello",
+      "libraryName": "target_hello",
+      "buildCommand": "solana-verify build <clone>/examples/target-hello --library-name target_hello (the mount directory must be an absolute path)"
+    },
+    "honest": {
+      "programId": "7muHszZdG7ALftGkfVckTa9FXCLS1og1noRGfk2xTQca",
+      "programData": "DUBoVX1sgAn2a6jgo9ZzPjWsGs5zHfjxzxnLSwzaQnsJ",
+      "upgradeAuthority": "6S2uTQMZArbw4AahUqnZwV9vPR3xRx4SJiyRvBDykpSr",
+      "deploySlot": 527221513,
+      "deployTx": "4cEsf3E9VezjwutD44WTJ7BD546tLWSqfsLJ5BhNLSLfnah9pzzcNwgR3L2VUxizCsdgfsXawBZrTCsQXdHm5Pt7",
+      "programHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+      "builtFromCommit": "ff705f0d554663cc180a7dee3e77265e50fb09b7",
+      "claimCommit": "ff705f0d554663cc180a7dee3e77265e50fb09b7",
+      "claimCommitExecutableHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+      "expectedVerdict": "Match"
+    },
+    "tampered": {
+      "programId": "BfvfhvyeMZ3RnAn8VXgW5gxE1b2UmQDdnXSa7TrU9TsA",
+      "programData": "8CpztdYNDWR7UWP7SWoL7oF418a5Rr1Ec3cVHxzJt2YX",
+      "upgradeAuthority": "6S2uTQMZArbw4AahUqnZwV9vPR3xRx4SJiyRvBDykpSr",
+      "deploySlot": 527221591,
+      "deployTx": "35X6DCdP7EVQJAfheSyyCdguWLrtiJJQygtoyVdBmefCVbALE9YRtW9EZSyJNPRKRTrDatUyK1Gr5YH2pPtZ4uZb",
+      "programHash": "fd518b009e7bf560183d32c8418fa9b6c970d49da37922f82d6423245e7f698b",
+      "builtFromCommit": "1918a3c17f013fbc96425676603e87a18af1e3de",
+      "builtFromBranch": "demo/tampered",
+      "claimCommit": "ff705f0d554663cc180a7dee3e77265e50fb09b7",
+      "claimCommitExecutableHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+      "expectedVerdict": "Mismatch"
+    },
+    "upgrade": {
+      "programId": "2FxGarvX1NKA9qbyRzsT2Cu2BPg9jzPgaFGqjkS8AQ9K",
+      "programData": "5Q1DYWChMfcNjmnSkrJ7t7Cmtsk4a89Hdt5LMPhSn7DW",
+      "upgradeAuthority": "6S2uTQMZArbw4AahUqnZwV9vPR3xRx4SJiyRvBDykpSr",
+      "deploySlot": 527221668,
+      "deployTx": "9YJk2sQyxW8u3FQBEYzJAoct7Da5EJwJfderp7V4ibGmkbPeanVwS6Eiq7zEmGqWVSKD7wrMQBagEHSkqobDNSo",
+      "programHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+      "builtFromCommit": "ff705f0d554663cc180a7dee3e77265e50fb09b7",
+      "claimCommit": "ff705f0d554663cc180a7dee3e77265e50fb09b7",
+      "claimCommitExecutableHash": "3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49",
+      "expectedVerdict": "Match",
+      "pendingUpgrade": {
+        "commit": "ee95c95da8d7d359f31cafee22b56b64b83f8b1e",
+        "branch": "demo/upgrade-v2",
+        "executableHash": "941e897123fbc30a5fe5caccb9be3854e02464f7ff1153fbe2ebfeb9cb9e7f7d",
+        "status": "not applied (STEP 8)"
+      }
+    }
   }
 }

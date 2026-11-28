@@ -203,3 +203,29 @@ Length: 118 (0x76) bytes
   - A claim nobody attests to can never be finalized.
   - The deployer is both the program upgrade authority and the config admin: a single key that can change the program and the parameters. All four verifier keys are on one machine.
   - The local test suite now takes about 4 minutes because settlement tests wait for windows to close.
+
+## STEP 5 — Demo targets on devnet
+- Tarih/saat (UTC+3): 2026-11-28 15:02 → 15:09
+- Faz: hackathon
+- Yapılanlar: added `FEE_BPS = 30` to the `target-hello` source (addition F, approved before coding; the program only logs it); created and pushed `demo/tampered` (fee 3000) and `demo/upgrade-v2` (version 2), each one line away from the clean commit and not to be merged; built every binary with `solana-verify` from its own fresh GitHub clone; deployed three targets; recorded them and the expected hashes in `deployments/devnet.json`; documented them in the README. No new dependencies.
+- Kanıt:
+  - Commits: clean `ff705f0d554663cc180a7dee3e77265e50fb09b7`, tampered `1918a3c17f013fbc96425676603e87a18af1e3de`, upgrade `ee95c95da8d7d359f31cafee22b56b64b83f8b1e`.
+  - Expected hash table (executable hash from the clean-clone build; program hash from `solana-verify get-program-hash` on devnet):
+
+  | Target | Program id | On-chain program hash | Hash of the claimed source (`ff705f0`) | Expected |
+  |---|---|---|---|---|
+  | honest | `7muHszZdG7ALftGkfVckTa9FXCLS1og1noRGfk2xTQca` | `3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49` | same | Match |
+  | tampered | `BfvfhvyeMZ3RnAn8VXgW5gxE1b2UmQDdnXSa7TrU9TsA` | `fd518b009e7bf560183d32c8418fa9b6c970d49da37922f82d6423245e7f698b` | `3031887b…` (**differs**) | Mismatch |
+  | upgrade | `2FxGarvX1NKA9qbyRzsT2Cu2BPg9jzPgaFGqjkS8AQ9K` | `3031887b5fe4cc4e832de9e2f1bbabdf958cd21c1772069df64b9614c74a0b49` | same | Match until upgraded |
+
+  - Pending upgrade binary (`ee95c95`): executable hash `941e897123fbc30a5fe5caccb9be3854e02464f7ff1153fbe2ebfeb9cb9e7f7d`. Not applied.
+  - Two builds of `ff705f0` in separate clones are byte-identical; honest and upgrade were each deployed from a different one.
+  - Deploy txs (all Finalized): honest `4cEsf3E9VezjwutD44WTJ7BD546tLWSqfsLJ5BhNLSLfnah9pzzcNwgR3L2VUxizCsdgfsXawBZrTCsQXdHm5Pt7` (slot 527221513), tampered `35X6DCdP7EVQJAfheSyyCdguWLrtiJJQygtoyVdBmefCVbALE9YRtW9EZSyJNPRKRTrDatUyK1Gr5YH2pPtZ4uZb` (slot 527221591), upgrade `9YJk2sQyxW8u3FQBEYzJAoct7Da5EJwJfderp7V4ibGmkbPeanVwS6Eiq7zEmGqWVSKD7wrMQBagEHSkqobDNSo` (slot 527221668). Cost: 10.29 → 9.98 SOL.
+  - `anchor test --validator legacy`: **46 passing**; `cargo test --workspace`: **11 passed**; typechecks: exit 0.
+  - The first build attempt failed: `solana-verify build` needs an **absolute** mount directory (a relative one is read as a Docker volume name). STEP 7 must pass absolute paths.
+- Sabitlenen versiyonlar: unchanged.
+- Açık kalanlar / bilinen sınırlar:
+  - No claim was opened for these targets; the "expected verdict" column is not yet an attestation.
+  - The upgrade is applied in STEP 8. Its authority, like the other targets', is the deployer key. Whether to make the honest target immutable is deferred to STEP 10B.
+  - STEP 10B's source diff needs the second commit, which no claim contains; `targets.tampered.builtFromCommit` records it off-chain.
+  - The old STEP 0 program `zfexVWH9…` is still on devnet and is not one of the demo targets.
