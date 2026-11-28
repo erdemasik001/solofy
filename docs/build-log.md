@@ -103,6 +103,7 @@
   - Verifiable build from a fresh clone of commit `9dd7d3b` (123 s, 355,360 bytes): executable hash = devnet program hash = `e05efdb52cccd43152bb47a1d37bfbf0ef475e7d16e08344e8f34a5da48e8337`.
   - Devnet deploy tx `PFhAJevdUQ9crKkNXHBfJqap9GPzmNGBJR4gu4Hz9LpeY5u5BqWpXwDLG2z9FMKr564J7w7mCvPUCsCZyPPLGyd`, slot 527213507. initialize_config tx `4QM3SWLaHFQd7t7iPjij6nxf8BG5PgQNNM6RU5yhkHHFwor8LTo6yMRMCfd2Yht41mPWek2mUmevU9cN8aqkGGzu`. Funding and registration txs for the four verifiers are in `deployments/devnet.json`. `solana confirm` reports all 10 as Finalized.
   - The setup script's second run changed nothing. Pointed at mainnet it stops before sending anything. Its first devnet run also stopped: the devnet genesis hash typed into the script was wrong; it was corrected from `solana genesis-hash -u devnet`.
+  - GitHub Actions on commit `a5a30cc` (which includes the code of `9dd7d3b`): both jobs succeeded; the log shows 11 Rust tests and 46 passing, https://github.com/erdemasik001/solofy/actions/runs/46140467009
   - Devnet accounts (config, then verifiers a, b, c, evil):
 
 ```
