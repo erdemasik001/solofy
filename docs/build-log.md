@@ -62,6 +62,7 @@
   - `anchor build` and `cargo clippy --workspace --all-targets`: 0 warnings. `cargo fmt --check`, `pnpm -r typecheck`, `pnpm typecheck:anchor`, `pnpm -r test` (0 tests): exit 0.
   - Stake accounting is checked to the lamport: after register and add_stake the PDA holds exactly rent-exempt + stake; withdraw raises the authority balance by exactly the stake and leaves exactly the rent-exempt minimum.
   - The first test run had 2 failures caused by the tests: transactions were confirmed at `processed` and read at `confirmed`. The test provider now uses `confirmed` for both; no assertion changed.
+  - GitHub Actions on commit `c81c4aa`: both jobs succeeded; the log shows 17 passing and 2 Rust tests passed, https://github.com/erdemasik001/solofy/actions/runs/46136107407
 - Sabitlenen versiyonlar: unchanged.
 - Açık kalanlar / bilinen sınırlar:
   - Not deployed to devnet (STEP 4). The `.so` is 229,352 bytes now; devnet rent for it is about 1.17 SOL.
